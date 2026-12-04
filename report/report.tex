@@ -69,7 +69,7 @@ complete counting analysis on them:
 \item Fit the Target sample to measure the planted NLDBD yield $N$.
 \item Derive a 90\% upper limit and the experimental sensitivity.
 \end{itemize}
-The analysis code and the midterm models are in our GitHub repository: \url{https://github.com/WeAreNewJeans/DSC291Final}.
+All code and the midterm models are at \url{https://github.com/WeAreNewJeans/DSC291Final}.
 
 %=====================================================================================
 \section{Inputs}
@@ -78,8 +78,8 @@ The analysis code and the midterm models are in our GitHub repository: \url{http
 \paragraph{Predictions.} The file \texttt{final\_project\_predictions.npy} (shape $2\times35000$, in
 the original waveform order) is our graded midterm submission (Gradescope submission \#444612926,
 3~November 2026). The same file was
-submitted for classification (row~0, score) and regression (row~1, energy), and graded on the withheld
-true values.
+submitted for classification (row~0, score) and regression (row~1, energy) and
+graded on withheld true values.
 \begin{itemize}
 \item \emph{Row 0, classifier (graded ROC AUC 0.971344).} The score is a weighted average, in logit space,
   of five gradient-boosted tree models: two histogram gradient-boosting models (HGB, scikit-learn;
