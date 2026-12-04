@@ -1,0 +1,573 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{xspace}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\graphicspath{{../figures/}}
+\captionsetup{font=small,labelfont=bf}
+\makeatletter
+\def\@listi{\leftmargin\leftmargini \topsep 3pt plus 1pt \parsep 0pt \itemsep 1.5pt plus 0.5pt}
+\let\@listI\@listi \@listi
+\def\@listii{\leftmargin\leftmarginii \labelwidth\leftmarginii \advance\labelwidth-\labelsep
+  \topsep 1pt \parsep 0pt \itemsep 1pt}
+\makeatother
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\Qbb}{\ensuremath{Q_{\beta\beta}}}
+\newcommand{\tS}{\ensuremath{\theta_{\mathrm{NLDBD}}}}
+\newcommand{\keV}{\ensuremath{\,\mathrm{keV}}\xspace}
+
+\title{Searching for Neutrinoless Double-Beta Decay in the\\ \textsc{Majorana Demonstrator} Data Release\\[4pt]
+\large DSC 291 Final Project Report}
+\author{Ruixin Gu \todo{PID} \and Chengjun Wu \todo{PID} \and \todo{other members, if any}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We search for planted neutrinoless double-beta decay (NLDBD) events in the \emph{Target} sample of
+the \textsc{Majorana Demonstrator} data release, using the scores and energies from our midterm
+models. A score threshold $t^*=0.78$ keeps 90\% of the background-subtracted $^{208}$Tl DEP
+($\mathrm{TPR}=0.898\pm0.043$) and passes $0.006\pm0.013$ of the SEP (FPR). Calibration lines give a
+Gaussian signal at $2038.90\pm0.09\keV$ with $\sigma=2.29\pm0.09\keV$. A binned likelihood fit of the
+post-cut Target spectrum, with A/B/C templates, a smooth background near $\Qbb$, Barlow--Beeston
+template uncertainties and calibration constraints, gives $\theta_A=1305\pm58$,
+$\theta_B=839\pm252$, $\theta_C=988\pm108$ and $\tS=4.9^{+3.5}_{-2.7}$ events (pre-cut), a
+$2.2\sigma$ excess ($p=0.015$). The 90\% upper limits are $\tS<9.6$ (frequentist) and $<10.7$
+(Bayesian). The sensitivity (median 90\% CL limit for background-only pseudo-experiments) is $2.65$
+events. In pseudo-experiments with 3--20 injected events the mean fit is within 0.2 events of the truth, and
+the frequentist limit covers the true yield in 87--91\% of cases for 2--20 injected events.
+\end{abstract}
+
+%=====================================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Neutrinoless double-beta decay, $(A,Z)\to(A,Z+2)+2e^-$, would violate lepton number and show that
+neutrinos are Majorana particles. In $^{76}$Ge the two electrons share the full decay energy
+$\Qbb=2039.06\keV$ and are absorbed within about a millimetre of germanium. The experimental signature
+is therefore a narrow peak at $\Qbb$ made of \emph{single-site} events. Most backgrounds near $\Qbb$
+are Compton-scattered $\gamma$ rays, which usually deposit energy at several separated points
+(\emph{multi-site} events) or on detector surfaces. The \textsc{Majorana Demonstrator} (MJD) separated
+the two classes with pulse-shape discrimination and reached an energy resolution of about 2.5\keV FWHM
+at $\Qbb$~\cite{MJD_PRL2023,MJD_PSD}.
+
+The MJD data release~\cite{MJD_datarelease} provides labelled germanium detector waveforms. In the
+midterm project we trained (i) a classifier that outputs a signal-likeness score in $[0,1]$ and
+(ii) an energy regressor. Here we use their predictions for 35{,}000 released waveforms and run a
+complete counting analysis on them:
+\begin{itemize}
+\item Calibrate the score cut on physics peaks with a known topology.
+\item Build energy PDFs for the three background components.
+\item Fit the Target sample to measure the planted NLDBD yield $N$.
+\item Derive a 90\% upper limit and the experimental sensitivity.
+\end{itemize}
+The analysis code and the midterm models are in our GitHub repository: \todo{GitHub URL}.
+
+%=====================================================================================
+\section{Inputs}
+\label{sec:inputs}
+
+\paragraph{Predictions.} The file \texttt{final\_project\_predictions.npy} (shape $2\times35000$, in
+the original waveform order) is our graded midterm submission (Gradescope submission \#444612926,
+3~November 2026). The same file was
+submitted for classification (row~0, score) and regression (row~1, energy), and graded on the withheld
+true values.
+\begin{itemize}
+\item \emph{Row 0, classifier (graded ROC AUC 0.971344).} The score is a weighted average, in logit space,
+  of five gradient-boosted tree models: two histogram gradient-boosting models (HGB, scikit-learn;
+  weights 0.375 and 0.25), two CatBoost models (0.125 each) and one LightGBM model (0.125). All
+  minimise the binary log loss. The inputs are 354--1234 pulse-shape features per waveform, computed
+  from that waveform alone after baseline subtraction: rise times, the maximum current over charge
+  ($A/Q$), the shape and number of current peaks, pole-zero-corrected charge, decay-tail fits and noise
+  spectra. The HGB model with the largest weight was trained on the 10{,}000 midterm training events,
+  each used twice: once as recorded and once with extra noise drawn from its own pre-trigger spectrum. The
+  five-fold cross-validated AUC of the ensemble is 0.967.
+\item \emph{Row 1, energy regressor (graded RMSE 5.12987~keV).} The energy is $E=gQ$. The charge $Q$ is
+  the waveform height just after the rise, corrected for the preamplifier decay (pole-zero correction,
+  $\tau=7500$ samples). The gain $g$ differs between events. In the training data, $k$-means on
+  $\log(E/Q)$ finds four gain groups, at 0.38, 0.40, 0.41 and 1.38\keV per ADC count; the last holds about
+  1\% of events. A LightGBM classifier assigns each event to a group from its noise and pulse-shape
+  features, and a support vector machine on the noise features has an equal vote on the rare group. One
+  HGB regressor per group then predicts $g$. It is trained on $E/Q$ with a squared loss weighted by $Q^2$,
+  which is the squared energy error. All parts are trained on the same 10{,}000 events.
+\end{itemize}
+Rerunning the saved models on the raw waveforms reproduces all 35{,}000 submitted energies and 34{,}996
+scores exactly. The other four scores change by less than 0.002, and none crosses the cut of Sec.~\ref{sec:cut}.
+
+\paragraph{Cohorts.} \texttt{final\_cohort\_indices.npz} defines four disjoint samples: A (12{,}000
+events), B (12{,}000), C (5{,}000) and Target (3{,}026). The calibration estimates of the pre-cut contributions to Target are
+$\theta_A=1350\pm100$ and $\theta_B=770\pm270$. Throughout, $\theta_X$ denotes the expected number
+of Target events from component $X$ \emph{before} the score cut, over the full energy range.
+
+%=====================================================================================
+\section{Reconstructed energy spectra}
+\label{sec:spectra}
+
+Figure~\ref{fig:spectra} shows the pre-cut spectra.
+\begin{itemize}
+\item A and B are dominated by the $^{228}$Th decay chain. The visible lines are 238.6\keV
+  ($^{212}$Pb); 583.2, 860.6 and 2614.5\keV ($^{208}$Tl); 727.3 and 1620.5\keV ($^{212}$Bi); and the
+  2614.5\keV escape peaks.
+\item In the \textbf{DEP} at 1592.5\keV, the $\gamma$ pair-produces and both 511\keV annihilation
+  photons escape, so the remaining energy is deposited at a single site. This makes the DEP an
+  NLDBD-like (signal) control sample.
+\item In the \textbf{SEP} at 2103.5\keV, one annihilation photon is absorbed elsewhere in the crystal,
+  so the event is multi-site. This makes the SEP a background-like control sample.
+\item As the task description states, A is enriched in signal-like events: the score mean is 0.71
+  in A and 0.15 in B.
+\item C differs qualitatively: about 70\% of its events lie between 1.8 and 2.7\,MeV, as a broad
+  continuum plus a strong 2614.5\keV line. C is therefore the main background near $\Qbb$.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{spectra_precut.pdf}
+\caption{Pre-cut reconstructed energy spectra. Top: counts. Bottom: unit-normalised densities.
+Dotted lines mark the $^{228}$Th lines used for calibration; the dashed line marks $\Qbb$.}
+\label{fig:spectra}
+\end{figure}
+
+%=====================================================================================
+\section{Score threshold, true and false positive rates}
+\label{sec:cut}
+
+\paragraph{Background-subtracted peak acceptances.} A simple count in a window around a peak mixes
+the peak with the Compton continuum beneath it, and the continuum has a different topology. We
+therefore measure \emph{net-peak} acceptances. For a threshold $t$, we split the events of a cohort
+into a pass sample ($s\ge t$) and a fail sample ($s<t$) and fit both spectra jointly in a $\pm30\keV$
+window with 1\keV bins:
+\begin{equation}
+\nu^{\rm pass}_i=N_{\rm p}\,G_i(\mu,\sigma)+w\,(a_{\rm p}+b_{\rm p}(E_i-E_0)),\qquad
+\nu^{\rm fail}_i=N_{\rm f}\,G_i(\mu,\sigma)+w\,(a_{\rm f}+b_{\rm f}(E_i-E_0)).
+\end{equation}
+Here $G_i$ is the Gaussian probability of bin $i$. The two samples share $\mu$ and $\sigma$ but have
+their own yields and linear continua. We minimise the binned Poisson negative log-likelihood with
+MINUIT~\cite{minuit,iminuit}. The acceptance is $N_{\rm p}/(N_{\rm p}+N_{\rm f})$, and its error is
+propagated from the covariance of $(N_{\rm p},N_{\rm f})$. Applied to the DEP in A this gives
+$\mathrm{TPR}(t)$; applied to the SEP in B it gives $\mathrm{FPR}(t)$.
+
+\paragraph{Threshold rule.} We choose the threshold whose DEP acceptance is closest to 90\%, the
+standard MJD working point~\cite{MJD_PSD}. The rule uses only cohort A; no Target event enters it. The
+analysis as a whole was not blind, because we looked at Target spectra while developing it. Scanning $t$ in
+steps of 0.01 (Fig.~\ref{fig:threshold}) gives
+\begin{equation}
+t^*=0.78:\qquad
+\begin{aligned}
+\mathrm{TPR}&=0.898\pm0.043 &&(62.9/70.0\ \text{net DEP events}),\\
+\mathrm{FPR}&=0.006\pm0.013 &&(0.7/120.5\ \text{net SEP events}).
+\end{aligned}
+\end{equation}
+The classifier keeps 90\% of the single-site DEP events, and the fraction of multi-site SEP events that
+pass is consistent with zero. The ROC curve built from the two peaks (Fig.~\ref{fig:threshold}, right) shows how good
+the separation is. The TPR is the efficiency we apply to NLDBD signal events, which share the DEP
+topology. Its 4.8\% relative uncertainty, limited by the roughly 70 DEP events, is included as a
+systematic in Sec.~\ref{sec:syst}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.74\textwidth]{threshold_scan.pdf}
+\caption{Left: net-peak acceptance of the DEP in A (TPR) and the SEP in B (FPR) as functions of the
+score threshold. The dashed line marks $t^*=0.78$ (90\% DEP acceptance). Right: ROC curve built from
+the two peaks; the red point is the working point.}
+\label{fig:threshold}
+\end{figure}
+
+%=====================================================================================
+\section{Energy scale, resolution and the signal PDF}
+\label{sec:energy}
+
+\paragraph{Calibration lines.} We fit each $^{228}$Th line in the combined A+B spectrum with a
+Gaussian plus a linear background (binned Poisson likelihood). Table~\ref{tab:cal} lists the
+results.
+
+\paragraph{Scale and resolution models.} The energy scale is a weighted linear fit over all lines,
+$\mu_{\rm reco}=-0.096+0.99997\,E$. Residuals are below 0.4\keV everywhere
+(Fig.~\ref{fig:energy}, left), so the midterm regressor has no measurable scale bias. The resolution
+follows the usual germanium form
+\begin{equation}
+\sigma^2(E)=c_0+c_1E+c_2E^2,
+\end{equation}
+where the three terms stand for electronic noise, charge-carrier statistics, and effects
+proportional to energy. The fit gives
+$c_0=0.38\keV^2$, $c_1=1.97\times10^{-4}\keV$ and $c_2=1.08\times10^{-6}$. Two lines are excluded from
+the width fit, though both are kept for the scale. The SEP is Doppler broadened by the momentum of the
+annihilating positron. The weak 1620.5\keV line sits on the DEP shoulder.
+
+\paragraph{Signal PDF.} Interpolating both models to $\Qbb$ gives the NLDBD energy PDF, a Gaussian with
+\begin{equation}
+\mu_S=2038.90\pm0.09\keV,\qquad \sigma_S=2.29\pm0.09\keV\ \ (\mathrm{FWHM}=5.4\keV).
+\end{equation}
+The uncertainties come from the covariance of each fit. When the points scatter more than their
+errors allow, the covariance is inflated by $\chi^2/\mathrm{dof}$.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrc}
+\toprule
+Line & $E_{\rm true}$ [keV] & $\mu_{\rm reco}$ [keV] & $\sigma$ [keV] & used for width \\
+\midrule
+$^{212}$Pb & 238.63 & $238.52\pm0.02$ & $0.70\pm0.02$ & yes\\
+$^{208}$Tl & 583.19 & $583.05\pm0.03$ & $0.92\pm0.03$ & yes\\
+$^{212}$Bi & 727.33 & $727.38\pm0.09$ & $1.06\pm0.08$ & yes\\
+$^{208}$Tl & 860.56 & $860.55\pm0.15$ & $1.27\pm0.13$ & yes\\
+$^{208}$Tl DEP & 1592.5 & $1592.50\pm0.26$ & $1.68\pm0.23$ & yes\\
+$^{212}$Bi & 1620.5 & $1620.73\pm0.36$ & $1.47\pm0.26$ & no (weak, on DEP shoulder)\\
+$^{208}$Tl SEP & 2103.5 & $2103.55\pm0.34$ & $2.86\pm0.36$ & no (Doppler broadened)\\
+$^{208}$Tl & 2614.51 & $2614.21\pm0.13$ & $2.89\pm0.14$ & yes\\
+\midrule
+NLDBD ($\Qbb$, interpolated) & 2039.06 & $2038.90\pm0.09$ & $2.29\pm0.09$ & ---\\
+\bottomrule
+\end{tabular}
+\caption{Calibration peak fits in the reconstructed A+B spectrum, and the interpolated signal shape at $\Qbb$.}
+\label{tab:cal}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.72\textwidth]{energy_calibration.pdf}
+\caption{Left: residuals of the fitted peak positions from the linear energy scale. Right: fitted
+peak widths with the $\sqrt{c_0+c_1E+c_2E^2}$ resolution model; the red square is the interpolation
+to $\Qbb$.}
+\label{fig:energy}
+\end{figure}
+
+%=====================================================================================
+\section{Fit model}
+\label{sec:fit}
+
+\paragraph{Binning and templates.} We histogram all samples after the cut, from 100 to 3000\keV:
+10\keV bins in general and 2\keV bins in 1950--2130\keV, so the 5.4\keV-FWHM signal is resolved.
+For a reference cohort $X\in\{A,B,C\}$ with $N_X$ events, $t_{Xi}$ is the number of its events that
+pass the cut and fall in bin $i$. The ratio $t_{Xi}/N_X$ is then the probability that a component-$X$
+event passes the cut \emph{and} lands in bin $i$. Summed over bins it gives the cut-and-window
+efficiency $\varepsilon_X$:
+$\varepsilon_A=0.646$, $\varepsilon_B=0.093$, $\varepsilon_C=0.248$. For the signal,
+$\varepsilon_S=\mathrm{TPR}\times(\text{Gaussian fraction in the window})=0.898$.
+Of the 3{,}026 Target events, 1{,}162 pass the cut and fall in the window.
+
+\paragraph{Expected counts.} The expected Target count in bin $i$ is
+\begin{equation}
+\nu_i(\boldsymbol\theta)=\sum_{X\in\{A,B,C\}}\theta_X\,\frac{t_{Xi}}{N_X}\;+\;\tS\cdot\mathrm{TPR}\cdot G_i(\mu_S,\sigma_S).
+\label{eq:nu}
+\end{equation}
+Because the cut efficiencies are built into Eq.~\eqref{eq:nu}, the fitted parameters are
+\emph{directly} the pre-cut contributions $\theta_X$ and $\tS$, as the task requires. No separate
+efficiency correction is applied after the fit.
+
+\paragraph{Smooth background near $\Qbb$.} After the cut, each reference cohort has only 0--6 events
+per 2\keV bin near $\Qbb$ (Fig.~\ref{fig:roi_templates}). If those histograms are used directly, the
+narrow signal Gaussian can absorb any downward fluctuation of a template. Pseudo-experiments
+(Sec.~\ref{sec:validation}) show that this biases $\tS$ upward by up to 0.6 events. The physical
+background in 1950--2130\keV is a smooth Compton continuum plus the SEP. Inside that range we
+therefore replace each post-cut template with a binned Poisson fit of a linear continuum plus a SEP
+Gaussian, whose position and width are fixed by Table~\ref{tab:cal}. This removes the bias. We added
+the smoothing after a first fit to Target; Table~\ref{tab:syst} gives the result without it.
+The smoothed bins have no $\beta_i$ below; their template fluctuations enter through the
+pseudo-experiments.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{roi_templates.pdf}
+\caption{Post-cut A/B/C templates in 2\keV bins around $\Qbb$ (dashed): raw histograms and the
+smooth continuum-plus-SEP models that replace them in the fit.}
+\label{fig:roi_templates}
+\end{figure}
+
+\paragraph{Likelihood.} The finite size of the reference cohorts outside the smoothed region is
+handled with the Barlow--Beeston-lite method~\cite{BarlowBeeston,Conway}. Each bin gets a scale
+nuisance $\beta_i$ with a Gaussian constraint, whose relative variance is
+$v_i=\sum_X(\theta_X/N_X)^2\,t_{Xi}/\nu_i^2$. Including the calibration constraints, the full
+likelihood is
+\begin{equation}
+-2\ln L=2\sum_i\Big[\nu_i\beta_i-n_i+n_i\ln\frac{n_i}{\nu_i\beta_i}\Big]+\sum_i\frac{(\beta_i-1)^2}{v_i}
++\Big(\frac{\theta_A-1350}{100}\Big)^2+\Big(\frac{\theta_B-770}{270}\Big)^2.
+\label{eq:lik}
+\end{equation}
+Here $n_i$ is the post-cut Target count. Each $\beta_i$ is profiled in closed form as the positive
+root of $\beta^2+(\nu v-1)\beta-nv=0$. $\theta_C$ and $\tS$ are free, subject only to being
+non-negative.
+
+%=====================================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{Maximum-likelihood fit}
+
+Minimising Eq.~\eqref{eq:lik} with MIGRAD (errors from HESSE and, for $\tS$, MINOS) gives
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+ & $\theta_A$ & $\theta_B$ & $\theta_C$ & $\tS$ \\
+\midrule
+Frequentist (MLE) & $1305\pm58$ & $839\pm252$ & $988\pm108$ & $4.92^{+3.50}_{-2.70}$ \\
+Bayesian (posterior median, 68\% CI) & $1307^{+59}_{-58}$ & $834^{+255}_{-250}$ & $993^{+109}_{-105}$ & $5.84^{+3.63}_{-2.82}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item \textbf{Fit quality.} The fit is good: the saturated-model deviance is 373.3 over 320
+  populated bins, and its pseudo-experiment $p$-value is 0.67.
+\item \textbf{Constraints on A and B.} $\theta_A$ is pulled only slightly from its calibration value
+  ($-0.45\sigma$). $\theta_B$ is barely constrained by the post-cut data because the cut removes 90\%
+  of B, so its error stays close to the calibration prior. The largest correlation is between
+  $\theta_A$ and $\theta_B$ ($\rho=-0.47$), because their spectra share the same $^{228}$Th lines.
+  $\tS$ is almost uncorrelated with the background normalisations ($|\rho|<0.1$).
+\item \textbf{Total count.} The pre-cut contributions add up to $3137\pm280$, consistent with the
+  3{,}026 Target events. The total is not constrained in this fit; Sec.~\ref{sec:syst} returns to it.
+\item \textbf{Region around $\Qbb$} (Fig.~\ref{fig:fit}).
+  \begin{itemize}
+  \item In the five 2\keV bins from 2034 to 2044\keV the fitted post-cut background is 2.71 events:
+    1.85 from C, 0.79 from A and 0.07 from B. That is a background index of
+    $0.27$ counts/keV, against 7 observed events.
+  \item The cut suppresses B to a negligible level, which follows directly from the near-zero FPR.
+  \item The remaining background is dominated by component C. Near $\Qbb$ its events are partly
+    single-site (29\% pass, against 6\% for B), so the cut cannot remove them.
+  \end{itemize}
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{fit_full.pdf}\end{subfigure}
+\begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{fit_roi.pdf}\end{subfigure}
+\caption{Post-cut Target spectrum with the fitted components stacked. Left: full window (log scale).
+Right: the region around $\Qbb$. The lower panels show Poisson pulls.}
+\label{fig:fit}
+\end{figure}
+
+\subsection{Upper limits}
+
+\paragraph{Frequentist.} We use the profile likelihood ratio
+$\lambda(\tS)=L(\tS,\hat{\hat{\boldsymbol\nu}})/L(\hat\theta_S,\hat{\boldsymbol\nu})$, with
+$\hat\theta_S\ge0$ imposed. The one-sided 90\% CL upper limit is the value above $\hat\theta_S$ where
+$-2\ln\lambda=z_{0.90}^2=1.64$~\cite{CCGV}:
+\begin{equation}
+\tS<9.6\quad(90\%\ \text{CL}).
+\end{equation}
+
+\paragraph{Bayesian.} We sample the posterior built from Eq.~\eqref{eq:lik}. The priors are the
+calibration Gaussians on $\theta_A,\theta_B$ (truncated at 0) and flat priors on $\theta_C,\tS\ge0$.
+Sampling uses \texttt{emcee}~\cite{emcee} with 32 walkers, $8000$ steps and 2000 burn-in, giving
+192{,}000 samples. The autocorrelation time is about 50 steps and the acceptance fraction 0.59. The
+90\% quantile of the marginal posterior of $\tS$ gives
+\begin{equation}
+\tS<10.7\quad(90\%\ \text{credible}).
+\end{equation}
+The Bayesian limit is slightly higher, as expected for a flat prior in $\tS$, which puts more weight
+on large yields than the profile likelihood does (Fig.~\ref{fig:limits}).
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}{0.63\textwidth}\includegraphics[width=\linewidth]{upper_limits.pdf}\end{subfigure}\hfill
+\begin{subfigure}{0.35\textwidth}\includegraphics[width=\linewidth]{sensitivity.pdf}\end{subfigure}
+\caption{Left: profile $-2\Delta\ln L$ versus $\tS$; the dotted line is the one-sided 90\% CL threshold
+of 1.64. Middle: marginal posterior of $\tS$ with its 90\% credible upper limit. Right: 90\% CL upper
+limits from 1000 background-only pseudo-experiments, with their median (the sensitivity) and the
+observed limit. Posterior distributions of all four parameters are shown in the notebook.}
+\label{fig:limits}
+\end{figure}
+
+\subsection{Sensitivity and significance}
+
+\paragraph{Sensitivity.} We define the experimental sensitivity as the median 90\% CL upper limit
+expected when there is no signal. To estimate it we generate 1000 pseudo-Target datasets from the
+background-only best fit ($\tS=0$). Each pseudo-experiment:
+\begin{itemize}
+\item Poisson-fluctuates the Target histogram.
+\item Re-samples the A/B/C reference histograms, then re-smooths them, so the template uncertainty is
+  included.
+\item Re-draws the central values of the calibration constraints.
+\end{itemize}
+The full fit and limit procedure is then repeated on each one. The result is
+\begin{equation}
+\text{sensitivity}=2.65\ \text{events},\qquad 68\%\ \text{band}\ [1.32,\,5.32],\quad 95\%\ \text{band}\ [0.94,\,7.85].
+\end{equation}
+
+\paragraph{Significance.} The observed limit, 9.6, lies at the 99th percentile of the
+background-only distribution (Fig.~\ref{fig:limits}, right), which reflects the excess near $\Qbb$. Testing
+$\tS=0$ with $q_0=-2\ln\lambda(0)=4.72$ gives an asymptotic significance of $Z=\sqrt{q_0}=2.17\sigma$.
+The pseudo-experiment $p$-value, 29 of 2000 toys with $q_0\ge4.72$, i.e.\ $p=0.015$, agrees
+($Z=2.17\sigma$). This is an indication, not a discovery. We therefore report a measured yield, $\tS=4.9^{+3.5}_{-2.7}$, as well as the limit.
+
+
+%=====================================================================================
+\section{Validation}
+\label{sec:validation}
+
+\paragraph{Bias and linearity.} We inject a known yield $\tS^{\rm true}\in\{0,3,5,10,20\}$ into
+pseudo-experiments built as in the sensitivity study, and refit each one (400 per point;
+Fig.~\ref{fig:validation}).
+\begin{itemize}
+\item \textbf{With smooth templates near $\Qbb$}, the mean fitted yield is 3.03, 5.18, 10.03 and 20.03
+  for injected yields of 3, 5, 10 and 20. In this range the mean is therefore within 0.2 events of the truth.
+  The mean of 0.73 at zero injection is the expected effect of the $\tS\ge0$ boundary; the median
+  there is 0.
+\item \textbf{With raw histogram templates}, the same tests give 3.40, 5.33, 10.61 and 20.43. This
+  upward bias is why we use the smooth background model.
+\end{itemize}
+
+\paragraph{Coverage.} With 1000 pseudo-experiments per injected value, the frequentist 90\% limit
+covers the true yield in 91\%, 88\%, 87\%, 89\% and 89\% of cases for injected yields of 2, 3, 5, 10
+and 20 (statistical uncertainty $\pm1\%$). It overcovers below that: 98\% at 1 and 100\% at 0. The
+limit thus undercovers slightly at 3--5 events, because the asymptotic threshold of 1.64 is only
+approximate at such low counts. A Feldman--Cousins construction~\cite{FC}, with thresholds taken from
+pseudo-experiments, would correct this at a substantially higher computational cost.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.7\textwidth]{validation.pdf}
+\caption{Left: fitted versus injected NLDBD yield (mean $\pm$ standard deviation, and median), with the
+raw-template result shown for comparison. Right: coverage of the 90\% CL upper limit.}
+\label{fig:validation}
+\end{figure}
+
+%=====================================================================================
+\section{Systematic uncertainties and robustness}
+\label{sec:syst}
+
+Table~\ref{tab:syst} repeats the fit with one analysis choice varied at a time.
+
+\begin{table}[t]
+\centering\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Variation & $\tS$ & $\Delta\tS$ & 90\% CL UL & $\theta_C$ \\
+\midrule
+\textbf{Nominal} ($t^*=0.78$, smooth ROI, BB-lite, constraints) & \textbf{4.92} & --- & \textbf{9.56} & 988\\
+Threshold 0.70 / 0.75 / 0.85 & 4.59 / 4.78 / 4.02 & $-0.33$ / $-0.14$ / $-0.90$ & 9.09 / 9.35 / 8.47 & 1009 / 982 / 936\\
+Signal mean $\pm1\sigma$ & 4.99 / 4.85 & $\pm0.07$ & 9.61 / 9.51 & 988\\
+Signal width $\pm1\sigma$ & 5.07 / 4.76 & $\pm0.16$ & 9.77 / 9.35 & 987 / 989\\
+TPR $\pm1\sigma$ & 4.69 / 5.18 & $\mp0.25$ & 9.12 / 10.05 & 988\\
+5\keV bins everywhere & 4.23 & $-0.69$ & 9.00 & 950\\
+1\keV bins near $\Qbb$ & 4.55 & $-0.37$ & 9.15 & 990\\
+Fit window 1000--3000 / 1800--2400\keV & 4.94 / 4.83 & $+0.02$ / $-0.09$ & 9.59 / 9.48 & 946 / 1009\\
+Smoothing range 1990--2090\keV & 5.57 & $+0.65$ & 10.26 & 957\\
+Raw templates (no smoothing) & 5.45 & $+0.53$ & 10.30 & 932\\
+No Barlow--Beeston & 5.00 & $+0.08$ & 9.65 & 954\\
+No calibration constraints & 4.92 & $0.00$ & 9.57 & 994\\
+Joint pass+fail fit & 5.61 & $+0.69$ & 10.39 & 865\\
+\bottomrule
+\end{tabular}}
+\caption{Robustness of the result. $\Delta\tS$ is the shift from the nominal value.}
+\label{tab:syst}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Signal model.} The TPR uncertainty scales $\tS$ directly ($\pm5\%$). Together with the
+  uncertainties on the signal position and width, the signal-model systematic is $\pm0.3$ events.
+\item \textbf{Analysis choices.} Threshold, binning and smoothing range move $\tS$ by up to
+  $\pm0.9$ events. These shifts partly reflect the statistical fluctuations of the 7 events near
+  $\Qbb$, which move in or out of the selection as the choice changes.
+\item \textbf{Total systematic.} Summing the largest shift of each category in quadrature (threshold,
+  signal model, binning, background smoothing) gives about $\pm1.3$ events. This is well below the
+  statistical uncertainty ($\pm3$); added in quadrature it raises the total only to $\pm3.3$. The
+  result is statistics-limited.
+\item \textbf{Calibration constraints.} Removing them changes $\theta_A$ and $\theta_B$ a lot (they are
+  degenerate in the post-cut spectrum) but leaves $\tS$ unchanged. The NLDBD yield is decided near
+  $\Qbb$, where B is negligible.
+\end{itemize}
+
+\paragraph{Joint pass+fail fit.} As a cross-check we also fit the \emph{failing} Target events
+at the same time, with templates of the failing reference events and $(1-\mathrm{TPR})$ for the
+signal. This uses all 3{,}026 events.
+\begin{itemize}
+\item The sum of the fitted contributions, $1327+834+865+5.6=3031$, now matches the observed 3{,}026
+  almost exactly, as expected if the efficiency bookkeeping of Eq.~\eqref{eq:nu} is right.
+\item The fit gives $\tS=5.6\pm3.2$ and an upper limit of 10.4, consistent with the nominal fit.
+\end{itemize}
+Its expected sensitivity, 2.59, is practically identical to the nominal one, so we keep the
+post-cut fit specified by the task as our main result.
+
+\paragraph{Threshold optimisation.} Repeating the sensitivity study for thresholds from 0.50 to 0.88
+gives median limits between 2.37 and 2.73 (300 pseudo-experiments each, $\pm0.1$). Within this range
+the gain in signal efficiency and the background rejection roughly cancel, so the 90\% DEP rule is
+close to optimal. We did not use this study to choose the threshold.
+
+%=====================================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+The analysis chain builds the NLDBD result in four steps.
+\begin{enumerate}
+\item \textbf{TPR.} The DEP fixes the signal efficiency. Its uncertainty sets the scale uncertainty
+  of $\tS$.
+\item \textbf{FPR.} The SEP shows that the cut removes nearly all multi-site $\gamma$ events in that peak.
+  Consistent with this, component B, the most multi-site sample, contributes only 0.07 background
+  events near $\Qbb$ after the cut.
+\item \textbf{Fitted contributions of A, B and C.} These fix the background level under the signal
+  peak. The fitted $\theta_A$ agrees with the calibration estimate. $\theta_B$ is left mostly to its
+  prior, and our result is insensitive to it. $\theta_C=988\pm108$, which the task asked us to
+  determine, is measured mainly from the 1.8--2.65\,MeV region and carries most of the
+  background near $\Qbb$.
+\item \textbf{Signal.} With an expected background of 2.7 events in 2034--2044\keV, the 7
+  observed events give an excess of $4.9^{+3.5}_{-2.7}$ pre-cut NLDBD events, at $2.2\sigma$.
+\end{enumerate}
+Pseudo-experiments show a bias below 0.2 events for yields of 3--20, so this is our best estimate of the
+planted integer $N$. Rounded to the nearest integer it is $N\approx5$; the 68\% interval covers $2.2$ to $8.4$.
+
+\paragraph{Limitations.}
+\begin{itemize}
+\item \textbf{Signal efficiency.} The TPR comes from only about 70 net DEP events. Higher-statistics
+  single-site samples would reduce its uncertainty.
+\item \textbf{Single-site proxy.} The DEP is a proxy for single-site NLDBD events, and its spatial
+  distribution in the detector differs from that of bulk $\beta\beta$ events. The classifier inputs
+  include the pulse amplitude, so its efficiency could also differ between 1592.5\keV and $\Qbb$.
+\item \textbf{Background shape near $\Qbb$.} We assume a linear continuum plus the SEP. The variations
+  in Table~\ref{tab:syst} test this only partly.
+\item \textbf{Energy tails.} The graded RMSE (5.1\keV) is larger than every fitted peak width
+  (0.7--2.9\keV) because a few events have large errors, for example after a wrong gain-group assignment. In the labelled midterm test set, 9 of
+  197 signal-labelled events at 1800--2300\keV (4.6\%) are off by more than $3\sigma_S$. Our signal
+  efficiency does not include this loss. Correcting for it would raise $\tS$ by about 5\%, or 0.2 events.
+\end{itemize}
+
+%=====================================================================================
+\section{Conclusion}
+
+A score cut calibrated on the $^{208}$Tl DEP and a binned likelihood fit of the post-cut Target sample
+give:
+\begin{center}
+\begin{tabular}{lc}
+\toprule
+Fitted NLDBD yield $\tS$ (pre-cut) & $4.9^{+3.5}_{-2.7}$ \quad ($2.2\sigma$ above zero)\\
+90\% upper limit & $9.6$ (frequentist) / $10.7$ (Bayesian)\\
+Sensitivity (median 90\% CL UL) & $2.65$\\
+$\theta_A,\ \theta_B,\ \theta_C$ (pre-cut) & $1305\pm58,\ \ 839\pm252,\ \ 988\pm108$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{9}\footnotesize
+\bibitem{MJD_datarelease} I.~J.~Arnquist \emph{et al.} (\textsc{Majorana} Collaboration),
+  ``\textsc{Majorana Demonstrator} Data Release for AI/ML Applications,''
+  arXiv:2308.10856 (2023).
+\bibitem{MJD_PRL2023} I.~J.~Arnquist \emph{et al.} (\textsc{Majorana} Collaboration),
+  ``Final Result of the \textsc{Majorana Demonstrator}'s Search for Neutrinoless Double-$\beta$
+  Decay in $^{76}$Ge,'' Phys.\ Rev.\ Lett.\ \textbf{130}, 062501 (2023).
+\bibitem{MJD_PSD} S.~I.~Alvis \emph{et al.} (\textsc{Majorana} Collaboration), ``Multisite event
+  discrimination for the \textsc{Majorana Demonstrator},'' Phys.\ Rev.\ C \textbf{99}, 065501 (2019).
+\bibitem{minuit} F.~James and M.~Roos, ``MINUIT: a system for function minimization and analysis of
+  the parameter errors and correlations,'' Comput.\ Phys.\ Commun.\ \textbf{10}, 343 (1975).
+\bibitem{iminuit} H.~Dembinski, P.~Ongmongkolkul \emph{et al.}, \texttt{iminuit} -- a Python
+  interface to MINUIT, \url{https://github.com/scikit-hep/iminuit}.
+\bibitem{BarlowBeeston} R.~Barlow and C.~Beeston, ``Fitting using finite Monte Carlo samples,''
+  Comput.\ Phys.\ Commun.\ \textbf{77}, 219 (1993).
+\bibitem{Conway} J.~S.~Conway, ``Incorporating Nuisance Parameters in Likelihoods for Multisource
+  Spectra,'' arXiv:1103.0354 (2011).
+\bibitem{CCGV} G.~Cowan, K.~Cranmer, E.~Gross and O.~Vitells, ``Asymptotic formulae for
+  likelihood-based tests of new physics,'' Eur.\ Phys.\ J.\ C \textbf{71}, 1554 (2011).
+\bibitem{FC} G.~J.~Feldman and R.~D.~Cousins, ``Unified approach to the classical statistical
+  analysis of small signals,'' Phys.\ Rev.\ D \textbf{57}, 3873 (1998).
+\bibitem{emcee} D.~Foreman-Mackey, D.~W.~Hogg, D.~Lang and J.~Goodman, ``emcee: The MCMC Hammer,''
+  Publ.\ Astron.\ Soc.\ Pac.\ \textbf{125}, 306 (2013).
+\end{thebibliography}
+
+\end{document}

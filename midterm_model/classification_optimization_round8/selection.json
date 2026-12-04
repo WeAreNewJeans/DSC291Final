@@ -1,0 +1,8 @@
+{
+  "selected_for_full_refit": [
+    "higher_noise"
+  ],
+  "rule": "At most two configurations with positive pooled OOF gain and at least3/5 positive fold gains versus R7; prioritize highest pooled AUC. Conditional intervals and historical fold reuse disclosed; no hidden-score tuning",
+  "no_hidden_score_selection": true,
+  "automatic_submission": false
+}

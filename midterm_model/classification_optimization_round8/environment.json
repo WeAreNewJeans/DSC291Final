@@ -1,0 +1,8 @@
+{
+  "python": "3.12.0",
+  "numpy": "2.2.6",
+  "sklearn": "1.5.1",
+  "scipy": "1.14.0",
+  "threads": 4,
+  "training_estimator": "Unchanged CPU HGB; GPU RTX4060 observed but not used for this matched control"
+}

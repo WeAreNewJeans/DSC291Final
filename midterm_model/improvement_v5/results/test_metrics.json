@@ -1,0 +1,86 @@
+{
+  "scope": "One frozen-model supplied-test evaluation; no subsequent model changes allowed.",
+  "baseline": {
+    "n": 10000,
+    "rmse_keV": 17.531536137141387,
+    "mae_keV": 2.144483442835277,
+    "bias_keV": -0.40103889988190494,
+    "p90_keV": 3.9010518358554696,
+    "p99_keV": 17.023804490705977,
+    "p999_keV": 88.24302893362581,
+    "max_error_keV": 1495.3187554311007,
+    "above100": 10,
+    "above500": 1,
+    "main_mae_keV": 1.753617910886127,
+    "rare_n": 100,
+    "rare_rmse_keV": 169.81370532126743
+  },
+  "candidate": {
+    "n": 10000,
+    "rmse_keV": 6.801311276325681,
+    "mae_keV": 1.0665288064744678,
+    "bias_keV": -0.07758577841711455,
+    "p90_keV": 1.9508222067254568,
+    "p99_keV": 9.75472645218195,
+    "p999_keV": 49.35098394318898,
+    "max_error_keV": 468.83871741467794,
+    "above100": 3,
+    "above500": 0,
+    "main_mae_keV": 0.9195040235439101,
+    "rare_n": 100,
+    "rare_rmse_keV": 63.128645197040214
+  },
+  "histogram_cosine_similarity": 0.997935640124669,
+  "regions": [
+    {
+      "center_keV": 1592,
+      "half_width_keV": 10,
+      "n": 45,
+      "rmse_keV": 2.077733174405712,
+      "mae_keV": 1.2234219985198604,
+      "bias_keV": -0.20871613225148294,
+      "p90_keV": 2.6885637130507805,
+      "p99_keV": 7.673075631211101,
+      "p999_keV": 10.248312351101228,
+      "max_error_keV": 10.534449764422334,
+      "above100": 0,
+      "above500": 0
+    },
+    {
+      "center_keV": 2039,
+      "half_width_keV": 10,
+      "n": 21,
+      "rmse_keV": 15.24136660742113,
+      "mae_keV": 5.909311262704997,
+      "bias_keV": 3.060283099384519,
+      "p90_keV": 11.492289181309843,
+      "p99_keV": 55.85129494087991,
+      "p999_keV": 65.2772517078216,
+      "max_error_keV": 66.32458023748177,
+      "above100": 0,
+      "above500": 0
+    },
+    {
+      "center_keV": 2103,
+      "half_width_keV": 10,
+      "n": 53,
+      "rmse_keV": 9.979722164420616,
+      "mae_keV": 3.0155515584044035,
+      "bias_keV": 1.8343313065073366,
+      "p90_keV": 4.0130854911259135,
+      "p99_keV": 37.86697181913955,
+      "p999_keV": 67.45141571747672,
+      "max_error_keV": 70.73857615062525,
+      "above100": 0,
+      "above500": 0
+    }
+  ],
+  "release_checks": {
+    "rmse_improves_10percent": true,
+    "no_extra_above500": true,
+    "main_mae_stable": true,
+    "all_finite": true
+  },
+  "release_approved": true,
+  "hidden_truth_used": false
+}

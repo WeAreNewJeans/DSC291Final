@@ -1,0 +1,113 @@
+{
+  "all_pass": true,
+  "checks": {
+    "seed291_improves_10percent": true,
+    "all_seeds_rmse_nondegrading": true,
+    "all_seeds_main_mae_stable": true,
+    "all_seeds_catastrophe_count_nondegrading": true,
+    "all_seeds_max_error_nondegrading": true
+  },
+  "records": [
+    {
+      "seed": 291,
+      "baseline": {
+        "n": 2000,
+        "rmse_keV": 7.73663068977191,
+        "mae_keV": 2.0212565235019344,
+        "bias_keV": -0.02440942985705948,
+        "p90_keV": 4.17816996338435,
+        "p99_keV": 18.764226112047414,
+        "p999_keV": 56.76665080517872,
+        "max_error_keV": 255.6703355193928,
+        "above100": 2,
+        "above500": 0,
+        "main_mae_keV": 1.8922218204292383,
+        "rare_n": 21,
+        "rare_rmse_keV": 55.869723237681164
+      },
+      "candidate": {
+        "n": 2000,
+        "rmse_keV": 6.257573853372604,
+        "mae_keV": 1.1777874998100226,
+        "bias_keV": 0.23420073682322445,
+        "p90_keV": 2.058888972704893,
+        "p99_keV": 9.503245014452792,
+        "p999_keV": 67.90001699727962,
+        "max_error_keV": 192.50454740906525,
+        "above100": 2,
+        "above500": 0,
+        "main_mae_keV": 1.1315316170323326,
+        "rare_n": 21,
+        "rare_rmse_keV": 11.579392499498265
+      }
+    },
+    {
+      "seed": 13,
+      "baseline": {
+        "n": 2000,
+        "rmse_keV": 7.73663068977191,
+        "mae_keV": 2.0212565235019344,
+        "bias_keV": -0.02440942985705948,
+        "p90_keV": 4.17816996338435,
+        "p99_keV": 18.764226112047414,
+        "p999_keV": 56.76665080517872,
+        "max_error_keV": 255.6703355193928,
+        "above100": 2,
+        "above500": 0,
+        "main_mae_keV": 1.8922218204292383,
+        "rare_n": 21,
+        "rare_rmse_keV": 55.869723237681164
+      },
+      "candidate": {
+        "n": 2000,
+        "rmse_keV": 6.098566121814622,
+        "mae_keV": 1.1577729419901388,
+        "bias_keV": 0.2559616860822191,
+        "p90_keV": 2.1015594969324094,
+        "p99_keV": 10.066644614736429,
+        "p999_keV": 40.98567403589086,
+        "max_error_keV": 192.98880079202127,
+        "above100": 2,
+        "above500": 0,
+        "main_mae_keV": 1.1113046763351282,
+        "rare_n": 21,
+        "rare_rmse_keV": 11.579392499498265
+      }
+    },
+    {
+      "seed": 47,
+      "baseline": {
+        "n": 2000,
+        "rmse_keV": 7.73663068977191,
+        "mae_keV": 2.0212565235019344,
+        "bias_keV": -0.02440942985705948,
+        "p90_keV": 4.17816996338435,
+        "p99_keV": 18.764226112047414,
+        "p999_keV": 56.76665080517872,
+        "max_error_keV": 255.6703355193928,
+        "above100": 2,
+        "above500": 0,
+        "main_mae_keV": 1.8922218204292383,
+        "rare_n": 21,
+        "rare_rmse_keV": 55.869723237681164
+      },
+      "candidate": {
+        "n": 2000,
+        "rmse_keV": 6.098566121814622,
+        "mae_keV": 1.1577729419901388,
+        "bias_keV": 0.2559616860822191,
+        "p90_keV": 2.1015594969324094,
+        "p99_keV": 10.066644614736429,
+        "p999_keV": 40.98567403589086,
+        "max_error_keV": 192.98880079202127,
+        "above100": 2,
+        "above500": 0,
+        "main_mae_keV": 1.1113046763351282,
+        "rare_n": 21,
+        "rare_rmse_keV": 11.579392499498265
+      }
+    }
+  ],
+  "source_ids_sha256": "76c3058c55ed5614019c16d19b8f956bcfa899959653ebb575005f441d04fe64",
+  "note": "No candidate/seed selection after this confirmation; seed291 fixed before holdout opening."
+}

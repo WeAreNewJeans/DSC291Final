@@ -1,0 +1,52 @@
+{
+  "name": "higher_noise",
+  "noise_multiplier": 1.5,
+  "round7_oof_auc": 0.9673675440224314,
+  "candidate_oof_auc": 0.9674603512139159,
+  "gain": 9.280719148452299e-05,
+  "positive_folds": 3,
+  "folds": [
+    {
+      "fold": 0,
+      "round7_auc": 0.9657685968528564,
+      "candidate_auc": 0.9664788750205495,
+      "gain": 0.0007102781676930903,
+      "seconds": 189.79942059516907,
+      "standalone_auc": 0.9670226488106529
+    },
+    {
+      "fold": 1,
+      "round7_auc": 0.9705382454430007,
+      "candidate_auc": 0.970314831680713,
+      "gain": -0.00022341376228773857,
+      "seconds": 136.35907435417175,
+      "standalone_auc": 0.9704655557978543
+    },
+    {
+      "fold": 2,
+      "round7_auc": 0.9714287535212165,
+      "candidate_auc": 0.9714903615328073,
+      "gain": 6.160801159083018e-05,
+      "seconds": 119.00980591773987,
+      "standalone_auc": 0.9703484889041847
+    },
+    {
+      "fold": 3,
+      "round7_auc": 0.9625921233238306,
+      "candidate_auc": 0.9627029880688417,
+      "gain": 0.00011086474501109667,
+      "seconds": 125.25574374198914,
+      "standalone_auc": 0.9606197867173476
+    },
+    {
+      "fold": 4,
+      "round7_auc": 0.9672772132992371,
+      "candidate_auc": 0.9669046249692668,
+      "gain": -0.00037258832997033586,
+      "seconds": 190.944721698761,
+      "standalone_auc": 0.9667800678240733
+    }
+  ],
+  "new_model_fits": 5,
+  "supplied_test_or_hidden_labels_used": false
+}

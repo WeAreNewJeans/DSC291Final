@@ -1,0 +1,33 @@
+{
+  "name": "higher_noise",
+  "noise_multiplier": 1.5,
+  "original_events": 10000,
+  "views": 20000,
+  "sample_weight_sum": 10000.0,
+  "params": {
+    "categorical_features": "warn",
+    "class_weight": null,
+    "early_stopping": false,
+    "interaction_cst": null,
+    "l2_regularization": 5,
+    "learning_rate": 0.06,
+    "loss": "log_loss",
+    "max_bins": 255,
+    "max_depth": null,
+    "max_features": 1.0,
+    "max_iter": 700,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 40,
+    "monotonic_cst": null,
+    "n_iter_no_change": 10,
+    "random_state": 291,
+    "scoring": "loss",
+    "tol": 1e-07,
+    "validation_fraction": 0.1,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "seconds": 184.01091980934143,
+  "checkpoint_sha256": "1e0be5d616fa7d576a13fbeee0f7ac9746640d3bc158cca4c43cacb558b7a534",
+  "old_models_refitted": false
+}
