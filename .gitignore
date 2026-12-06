@@ -1,10 +1,8 @@
 .ipynb_checkpoints/
 __pycache__/
 .DS_Store
-report/*.aux
-report/*.log
-report/*.out
-report/*.synctex.gz
+# The report is submitted separately and kept out of this repository.
+report/
 midterm_model/classification_optimization_round8/tmp/
 catboost_info/
 final_project_waveform.npy

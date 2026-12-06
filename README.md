@@ -15,7 +15,6 @@ energies.
 | `data/final_cohort_indices.npz` | Zero-based event indices of cohorts `A`, `B`, `C`, `Target` |
 | `midterm_model/` | The midterm classifier and energy regressor: feature code, saved models, and scripts to train them and to recompute both prediction rows from raw waveforms |
 | `figures/` | PDF figures and CSV result tables written by the notebook |
-| `report/report.tex` | 10-page final report (LaTeX; compile with `pdflatex report.tex` twice from `report/`) |
 
 ## Where the predictions come from
 
@@ -52,6 +51,8 @@ The full notebook runs in about 5 minutes on a laptop CPU (about 18,000 pseudo-e
    The calibration estimates of θ_A and θ_B enter as Gaussian constraints.
 5. The fit parameters are the **pre-cut** contributions θ. Each component's cut efficiency is built
    into its template.
-6. The 90% upper limit is computed two ways: a one-sided profile likelihood (frequentist) and an
-   `emcee` posterior (Bayesian). Toys check the coverage of the frequentist limit.
-7. The sensitivity is the median 90% CL upper limit over 1000 background-only pseudo-experiments.
+6. The 90% upper limit is computed two ways: a one-sided profile likelihood with −2ΔlnL = 1.64
+   (frequentist) and an `emcee` posterior (Bayesian). Toys check the coverage of the frequentist limit.
+   For comparison, the limit is also given with the Δχ² = 2.71 threshold (a one-sided 95% limit).
+7. The sensitivity is the median 90% CL upper limit over 1000 background-only pseudo-experiments,
+   also given for the Δχ² = 2.71 threshold.

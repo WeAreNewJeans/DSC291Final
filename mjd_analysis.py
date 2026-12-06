@@ -421,12 +421,15 @@ def profile_scan(setup, grid, **kw):
     return grid, vals - min(vals.min(), best.fval), best
 
 
-def upper_limit_profile(setup, cl=0.90, smax=None, **kw):
+def upper_limit_profile(setup, cl=0.90, smax=None, crit=None, **kw):
     """One-sided profile-likelihood upper limit (Wilks with the thetaS >= 0 boundary):
-    the largest thetaS above the best fit where -2 Delta ln L <= z_{cl}^2 (1.64 for 90%)."""
+    the largest thetaS above the best fit where -2 Delta ln L <= z_{cl}^2 (1.64 for 90%).
+
+    ``crit`` overrides the threshold on -2 Delta ln L, e.g. 2.71 = chi2_1(0.90) for the upper edge
+    of a two-sided 90% interval (the same as a one-sided 95% limit)."""
     best = fit(setup, **kw)
     s_hat = best.values["thetaS"]
-    crit = norm.ppf(cl) ** 2
+    crit = norm.ppf(cl) ** 2 if crit is None else crit
     cost = make_cost(setup, kw.get("use_priors", True), kw.get("barlow_beeston", True))
     start = {k: best.values[k] for k in ("thetaA", "thetaB", "thetaC")}
 
@@ -524,14 +527,15 @@ def injection_test(setup, theta_bkg, n_inject, ntoys=300, seed=11, **kw):
     return np.array(out)
 
 
-def sensitivity(setup, theta_bkg, ntoys=500, seed=7, cl=0.90, **kw):
-    """Median (and 68/95% bands) of the 90% CL profile upper limit for background-only toys."""
+def sensitivity(setup, theta_bkg, ntoys=500, seed=7, cl=0.90, crit=None, **kw):
+    """Profile upper limits (see :func:`upper_limit_profile`) for background-only toys; their median
+    is the sensitivity."""
     rng = np.random.default_rng(seed)
     uls = []
     for _ in range(ntoys):
         toy = toy_setup(setup, (*theta_bkg, 0.0), rng)
         try:
-            ul, _ = upper_limit_profile(toy, cl=cl, **kw)
+            ul, _ = upper_limit_profile(toy, cl=cl, crit=crit, **kw)
             uls.append(ul)
         except Exception:
             continue

@@ -249,7 +249,9 @@ for p in pars:
         me = best.merrors["thetaS"]; line += f"   (MINOS {me.lower:+.2f} / {me.upper:+.2f})"
     print(line)
 TH = {p: best.values[p] for p in pars}
-print(f"Sum of pre-cut contributions: {sum(TH.values()):.0f}  (Target has {len(data['Target'][0])} events)")
+COV = np.array(best.covariance)
+print(f"Sum of pre-cut contributions: {sum(TH.values()):.0f} ± {np.sqrt(COV.sum()):.0f} with the full covariance "
+      f"(± {np.sqrt(np.trace(COV)):.0f} if correlations are ignored); Target has {len(data['Target'][0])} events")
 corr = np.array(best.covariance.correlation()); print("correlation matrix:\n", np.round(corr, 2))
 
 # Goodness of fit: saturated-model deviance vs toys.
@@ -339,17 +341,23 @@ md(r"""
 * **Frequentist:** one-sided profile-likelihood interval, the largest $\theta_S$ with
   $-2\Delta\ln L\le z_{0.90}^2=1.64$. The physical boundary $\theta_S\ge0$ is respected by profiling
   from the constrained best fit. The coverage of this construction is checked with toys below.
+* **For comparison, $\Delta\chi^2=2.71$:** the same profile with threshold
+  $\chi^2_1(0.90)=z_{0.95}^2=2.71$. This is the upper edge of a two-sided 90% interval, i.e. a one-sided
+  95% limit, so it is more conservative than the one-sided 90% limit above.
 * **Bayesian:** the 90% quantile of the marginal posterior from Section 6.
 """)
 code(r"""
 FREQ_UL, _ = M.upper_limit_profile(setup)
 grid = np.linspace(0, max(15, 1.5 * FREQ_UL), 61)
 g, dll, _ = M.profile_scan(setup, grid)
+UL_271, _ = M.upper_limit_profile(setup, crit=2.71)
 print(f"Frequentist 90% CL upper limit: theta_NLDBD < {FREQ_UL:.2f}")
+print(f"With the Delta chi2 = 2.71 threshold:  theta_NLDBD < {UL_271:.2f}")
 print(f"Bayesian   90% credible limit: theta_NLDBD < {BAYES_UL:.2f}")
 
 fig, ax = plt.subplots(1, 2, figsize=(11, 4))
 ax[0].plot(g, dll, color="k"); ax[0].axhline(M.norm.ppf(0.9) ** 2, color="gray", ls=":")
+ax[0].axhline(2.71, color="gray", ls="-.", label=f"$\\Delta\\chi^2=2.71$: UL = {UL_271:.1f}")
 ax[0].axvline(FREQ_UL, color=COLORS["S"], ls="--", label=f"90% CL UL = {FREQ_UL:.1f}")
 ax[0].set_xlabel("$\\theta_{\\rm NLDBD}$"); ax[0].set_ylabel("$-2\\Delta\\ln L$ (profiled)"); ax[0].legend()
 ax[0].set_ylim(0, 6)
@@ -385,6 +393,13 @@ ax.axvline(SENS, color="k", ls="--", label=f"median (sensitivity) = {SENS:.1f}")
 ax.axvline(FREQ_UL, color=COLORS["S"], label=f"observed = {FREQ_UL:.1f}")
 ax.set_xlabel("90% CL upper limit on $\\theta_{\\rm NLDBD}$"); ax.set_ylabel("toys"); ax.legend()
 save("sensitivity"); plt.show()
+""")
+code(r"""
+# The same toys (same seed) with the Delta chi2 = 2.71 threshold, for comparison.
+uls_271 = M.sensitivity(setup, TH_BKG, ntoys=NTOYS, crit=2.71)
+SENS_271 = np.median(uls_271)
+print(f"Sensitivity with Delta chi2 = 2.71: {SENS_271:.2f}   68% band "
+      f"[{np.percentile(uls_271, 16):.2f}, {np.percentile(uls_271, 84):.2f}]")
 """)
 
 md(r"""
@@ -458,7 +473,7 @@ Each row changes one analysis choice and repeats the fit and the limit. The rows
 threshold (with the matching TPR), signal mean and width (±1σ from the calibration), TPR (±1σ),
 binning, fit window, the template treatment (raw histograms with no ROI smoothing, a narrower
 smoothing range, no Barlow–Beeston), the calibration priors, and a **joint pass+fail fit**. The joint fit also uses the events that fail the cut, so the pre-cut normalizations get
-information from the full Target sample.
+information from every Target event in the fit window, not only from those that pass.
 """)
 code(r"""
 def run_variant(label, threshold=THRESH, tpr=None, mu=None, sig=None, edges=None,
@@ -518,6 +533,11 @@ setup_pf = M.build_setup(data, THRESH, emodel, TPR, categories=("pass", "fail"))
 b_pf = M.fit(setup_pf, thetaS=0.0)
 uls_pf = M.sensitivity(setup_pf, tuple(b_pf.values[p] for p in ("thetaA", "thetaB", "thetaC")), ntoys=NTOYS)
 best_pf = M.fit(setup_pf, minos=True); UL_PF, _ = M.upper_limit_profile(setup_pf)
+n_pass, n_fail = (int(x.sum()) for x in np.split(setup_pf.n_target, 2))
+print(f"joint pass+fail fit uses {n_pass} + {n_fail} = {n_pass + n_fail} of the {len(data['Target'][0])} Target "
+      f"events (the others lie outside {setup_pf.edges[0]:.0f}-{setup_pf.edges[-1]:.0f} keV)")
+TOT_PF = sum(best_pf.values[p] for p in pars)
+print(f"sum of pre-cut contributions: {TOT_PF:.0f} ± {np.sqrt(np.array(best_pf.covariance).sum()):.0f}")
 print(f"joint pass+fail: thetaS = {best_pf.values['thetaS']:.2f} ± {best_pf.errors['thetaS']:.2f}, "
       f"90% UL {UL_PF:.2f}, sensitivity {np.median(uls_pf):.2f}  (nominal sensitivity {SENS:.2f})")
 """)
@@ -533,8 +553,9 @@ summary = pd.DataFrame({
                  "signal mean at Q_bb [keV]", "signal sigma at Q_bb [keV]",
                  "theta_A (pre-cut)", "theta_B (pre-cut)", "theta_C (pre-cut)",
                  "theta_NLDBD (frequentist best fit)", "theta_NLDBD (Bayesian posterior mode / median)",
-                 "90% CL upper limit (frequentist)", "90% credible upper limit (Bayesian)",
-                 "sensitivity (median 90% CL UL, background-only)",
+                 "90% CL upper limit (frequentist)", "upper limit with Delta chi2 = 2.71",
+                 "90% credible upper limit (Bayesian)",
+                 "sensitivity (median 90% CL UL, background-only)", "sensitivity with Delta chi2 = 2.71",
                  "significance of excess over theta_NLDBD = 0 (toys)",
                  "cross-check: joint pass+fail fit (theta_NLDBD / 90% UL)"],
     "value": [f"{THRESH:.2f}", f"{TPR:.3f} ± {TPR_ERR:.3f}",
@@ -544,8 +565,8 @@ summary = pd.DataFrame({
               f"{TH['thetaC']:.0f} ± {best.errors['thetaC']:.0f}",
               f"{TH['thetaS']:.2f}" + (f" (+{me.upper:.2f} / {me.lower:.2f})" if me else f" ± {best.errors['thetaS']:.2f}"),
               f"{S_MODE:.2f} / {post['thetaS'][1]:.2f}",
-              f"{FREQ_UL:.2f}", f"{BAYES_UL:.2f}",
-              f"{SENS:.2f} (68%: {band68[0]:.2f}–{band68[1]:.2f})",
+              f"{FREQ_UL:.2f}", f"{UL_271:.2f}", f"{BAYES_UL:.2f}",
+              f"{SENS:.2f} (68%: {band68[0]:.2f}–{band68[1]:.2f})", f"{SENS_271:.2f}",
               f"p = {P0:.4f} (Z = {Z_TOY:.2f}; asymptotic {np.sqrt(Q0_OBS):.2f})",
               f"{best_pf.values['thetaS']:.2f} ± {best_pf.errors['thetaS']:.2f} / {UL_PF:.2f}"]})
 display(summary.set_index("quantity"))

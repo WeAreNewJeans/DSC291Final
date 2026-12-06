@@ -10,7 +10,9 @@ theta_C (pre-cut),988 ± 108
 theta_NLDBD (frequentist best fit),4.92 (+3.50 / -2.70)
 theta_NLDBD (Bayesian posterior mode / median),4.88 / 5.84
 90% CL upper limit (frequentist),9.56
+upper limit with Delta chi2 = 2.71,11.14
 90% credible upper limit (Bayesian),10.68
 "sensitivity (median 90% CL UL, background-only)",2.65 (68%: 1.32–5.32)
+sensitivity with Delta chi2 = 2.71,3.72
 significance of excess over theta_NLDBD = 0 (toys),p = 0.0150 (Z = 2.17; asymptotic 2.17)
 cross-check: joint pass+fail fit (theta_NLDBD / 90% UL),5.61 ± 3.19 / 10.39
