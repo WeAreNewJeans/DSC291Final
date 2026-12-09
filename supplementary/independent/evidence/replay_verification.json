@@ -1,0 +1,30 @@
+{
+  "coverage_q_samples.npz": {
+    "arrays": 12,
+    "scalar_values": 6000,
+    "max_abs_difference": 0.0
+  },
+  "coverage_stress_samples.npz": {
+    "arrays": 12,
+    "scalar_values": 6500,
+    "max_abs_difference": 0.0
+  },
+  "bayes_sensitivity_samples.npz": {
+    "arrays": 4,
+    "scalar_values": 3000,
+    "max_abs_difference": 0.0
+  },
+  "status": "PASS: same-environment independent replay and aggregate consistency, NOT original Minuit/emcee regression",
+  "common_critical": 2.311476402967969,
+  "observed_UL": [
+    9.555178571404216,
+    10.574442185558073
+  ],
+  "median_expected_UL": [
+    2.816147883281915,
+    3.519259063681889,
+    4.562902074211009
+  ],
+  "calibrated_validation_points_with_Wilson_lower_below_90pct": 3,
+  "coverage_universal_guarantee": false
+}

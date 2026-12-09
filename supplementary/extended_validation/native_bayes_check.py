@@ -1,0 +1,12 @@
+"""Native Minuit + emcee cross-check on the same 24 preselected rounded-calibration background-only datasets. No rerunning or selecting toys after seeing results."""
+from pathlib import Path
+import json, numpy as np, scipy, iminuit, emcee
+import mjd_analysis as m
+from scipy.stats import t
+P=Path(__file__).parent; z=np.load(P/'native_bayes_toys.npz'); records=[]; names=['thetaA','thetaB','thetaC','thetaS']; out=P/'native_bayes_results.json'
+for i,idx in enumerate(z['ids']):
+    h,w,y,prior=z['h'][i],z['w'][i],z['y'][i],z['prior'][i]; nref=z['nref']; sig=z['sigma']
+    s=m.FitSetup(z['edges'],y,{k:h[j]*nref[j] for j,k in enumerate('ABC')},{k:int(nref[j]) for j,k in enumerate('ABC')},h[3],{k:(prior[j],sig[j]) for j,k in enumerate('AB')},tvar={k:w[j]*nref[j]**2 for j,k in enumerate('ABC')}); best=m.fit(s,start=dict(zip(names,map(float,z['starts'][i]))));
+    if not best.valid or not np.isfinite(best.fval):raise RuntimeError(f'invalid native Minuit fit for toy {idx}')
+    chain,tau,acc=m.sample_posterior(s,best,nwalkers=32,nsteps=8000,burn=2000,seed=703101+int(idx)); a=chain[:,3]; assert np.isfinite(a).all(); q=float(np.quantile(a,.9)); half=np.quantile(np.split(a,2),.9,axis=1); rec={'id':int(idx),'qmc':float(z['qmc'][i]),'emcee_ul':q,'difference':q-float(z['qmc'][i]),'acceptance':float(acc),'tau':[float(x) if np.isfinite(x) else None for x in tau],'half_ul':half.tolist(),'chain_length_per_walker':6000,'fit_valid':bool(best.valid),'autocorr_length_check':bool(np.isfinite(tau).all() and 6000>50*np.max(tau))};records.append(rec); print(json.dumps(rec),flush=True);out.write_text(json.dumps({'status':'PARTIAL','records':records},indent=2))
+d=np.array([r['difference'] for r in records]); mean=float(d.mean()); se=float(d.std(ddof=1)/np.sqrt(len(d))); ci=[mean-t.ppf(.975,len(d)-1)*se,mean+t.ppf(.975,len(d)-1)*se]; summary={'status':'EXECUTED - REVIEW REQUIRED','scope':__doc__,'environment':{'numpy':np.__version__,'scipy':scipy.__version__,'iminuit':iminuit.__version__,'emcee':emcee.__version__},'n':len(d),'mean_difference':mean,'paired_t95':ci,'rmse':float(np.sqrt(np.mean(d*d))),'max_abs_difference':float(abs(d).max()),'median_qmc_subset':float(np.median(z['qmc'])),'median_emcee_subset':float(np.median([r['emcee_ul'] for r in records])),'all_autocorr_length_checks':all(r['autocorr_length_check'] for r in records),'records':records};out.write_text(json.dumps(summary,indent=2));print(json.dumps({k:v for k,v in summary.items() if k!='records'},indent=2),flush=True)

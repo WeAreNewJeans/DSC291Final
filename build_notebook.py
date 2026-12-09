@@ -254,21 +254,22 @@ print(f"Sum of pre-cut contributions: {sum(TH.values()):.0f} ± {np.sqrt(COV.sum
       f"(± {np.sqrt(np.trace(COV)):.0f} if correlations are ignored); Target has {len(data['Target'][0])} events")
 corr = np.array(best.covariance.correlation()); print("correlation matrix:\n", np.round(corr, 2))
 
-# Goodness of fit: saturated-model deviance vs toys.
-GOF_MASK = M.expected_counts(setup, *TH.values()) > 1e-9   # bins the model can populate at all
-print(f"bins excluded from the GOF (zero template events): {(~GOF_MASK).sum()}, "
-      f"Target events in them: {int(setup.n_target[~GOF_MASK].sum())}")
-def deviance(st, th):
-    mu = M.expected_counts(st, *th)[GOF_MASK]; n = st.n_target[GOF_MASK]; nz = n > 0
-    return 2 * np.sum(mu - n + np.where(nz, n * np.log(np.where(nz, n, 1) / mu), 0))
-D_obs = deviance(setup, tuple(TH.values()))
+# Broad spectral GOF: all bins, no division by zero or bin masking.
+def cumulative_residual(st, th):
+    mu = M.expected_counts(st, *th)
+    return np.max(np.abs(np.cumsum(st.n_target - mu)))
+C_obs = cumulative_residual(setup, tuple(TH.values()))
 rng = np.random.default_rng(3)
-D_toys = []
+C_toys = []
 for _ in range(500):
     toy = M.toy_setup(setup, tuple(TH.values()), rng)
-    m = M.fit(toy); D_toys.append(deviance(toy, tuple(m.values[p] for p in pars)))
-GOF_P = np.mean(np.array(D_toys) >= D_obs)
-print(f"Goodness of fit: deviance {D_obs:.1f}, toy p-value {GOF_P:.2f}")
+    m = M.fit(toy)
+    if not m.valid:
+        raise RuntimeError("Invalid GOF toy fit; investigate before reporting a p-value")
+    C_toys.append(cumulative_residual(toy, tuple(m.values[p] for p in pars)))
+GOF_P = np.mean(np.array(C_toys) >= C_obs)
+print(f"Full-window cumulative residual: {C_obs:.2f} events; {sum(np.array(C_toys) >= C_obs)}/500 toys, p={GOF_P:.3f}")
+print("This checks broad spectral discrepancies, not individual sparse bins.")
 """)
 code(r"""
 def stack_plot(st, th, fname, xlim=None, title=""):
@@ -300,7 +301,7 @@ stack_plot(setup, TH, "fit_roi", xlim=(1950, 2130), title="Post-cut fit, region 
 md(r"""
 ### Bayesian fit (MCMC with `emcee`)
 
-The posterior uses the same likelihood, with Gaussian calibration priors on $\theta_A,\theta_B$
+The approximate posterior uses the profiled likelihood (bin nuisances are not marginalized; the ROI shape is fixed), with Gaussian calibration priors on $\theta_A,\theta_B$
 (truncated at 0) and flat priors on $\theta_C\ge0$ and $\theta_S\ge0$.
 """)
 code(r"""
@@ -342,9 +343,9 @@ md(r"""
   $-2\Delta\ln L\le z_{0.90}^2=1.64$. The physical boundary $\theta_S\ge0$ is respected by profiling
   from the constrained best fit. The coverage of this construction is checked with toys below.
 * **For comparison, $\Delta\chi^2=2.71$:** the same profile with threshold
-  $\chi^2_1(0.90)=z_{0.95}^2=2.71$. This is the upper edge of a two-sided 90% interval, i.e. a one-sided
+  $\chi^2_1(0.90)=z_{0.95}^2=2.71$. Asymptotically this is the upper edge of a central 90% interval, i.e. a one-sided
   95% limit, so it is more conservative than the one-sided 90% limit above.
-* **Bayesian:** the 90% quantile of the marginal posterior from Section 6.
+* **Approximate Bayesian:** the 90% quantile of the yield distribution from Section 6.
 """)
 code(r"""
 FREQ_UL, _ = M.upper_limit_profile(setup)
@@ -426,8 +427,8 @@ print(f"toy p-value = {P0:.4f} ({np.sum(q0_toys >= Q0_OBS)} of {len(q0_toys)} to
 md(r"""
 ## 9. Validation: bias, linearity and coverage
 
-We inject a known number of NLDBD events into toys built from the background-only fit, then refit.
-This checks (i) that the estimator is unbiased away from the boundary and (ii) how often the 90% limit
+We inject a known Poisson mean of NLDBD events into toys built from the background-only fit, then refit.
+This checks (i) estimator bias under the assumed model and (ii) how often the nominal 90% limit
 covers the true value. The coverage test uses 1000 toys per point, so its statistical error is about 1%.
 """)
 code(r"""
@@ -452,7 +453,7 @@ COV = np.array(cov_rows)
 setup_raw = M.build_setup(data, THRESH, emodel, TPR, smooth_roi=None)
 b_raw = M.fit(setup_raw, thetaS=0.0); th_raw = tuple(b_raw.values[p] for p in ("thetaA", "thetaB", "thetaC"))
 RAW_BIAS = [(n_in, M.injection_test(setup_raw, th_raw, n_in, ntoys=400, seed=200 + n_in).mean()) for n_in in inj]
-print("for comparison, raw templates (no ROI smoothing): " +
+print("for comparison, raw templates with their own generating model (no ROI smoothing): " +
       ", ".join(f"inject {n} -> mean {m:.2f}" for n, m in RAW_BIAS))
 fig, ax = plt.subplots(1, 2, figsize=(11, 4))
 ax[0].errorbar(VAL[:, 0], VAL[:, 1], VAL[:, 3], fmt="o", color="k", label="mean ± std of fitted")
@@ -465,6 +466,16 @@ ax[1].set_ylim(0.7, 1.02); ax[1].set_xlabel("injected $\\theta_{\\rm NLDBD}$"); 
 save("validation"); plt.show()
 """)
 
+md(r"""
+### Supplementary validation
+
+The standalone `supplementary/paired.py` and `supplementary/integer.py` scripts compare paired
+raw/smooth fits with a common smooth generating model and fixed-multiplicity vs Poisson injections.
+See the archived logs and provenance in `supplementary/README.md`. These additional tests are
+separate from the main validation figure. The legacy masked deviance had 219 infinite values among
+500 toys and omitted one real event; its diagnostic is archived in `supplementary/diagnose.log`.
+""")
+
 # ------------------------------------------------------------------------------------------ systematics
 md(r"""
 ## 10. Robustness and systematic variations
@@ -473,7 +484,8 @@ Each row changes one analysis choice and repeats the fit and the limit. The rows
 threshold (with the matching TPR), signal mean and width (±1σ from the calibration), TPR (±1σ),
 binning, fit window, the template treatment (raw histograms with no ROI smoothing, a narrower
 smoothing range, no Barlow–Beeston), the calibration priors, and a **joint pass+fail fit**. The joint fit also uses the events that fail the cut, so the pre-cut normalizations get
-information from every Target event in the fit window, not only from those that pass.
+information from every Target event in the fit window, not only from those that pass. These variations
+are not assumed to be independent Gaussian uncertainties and are not combined in quadrature.
 """)
 code(r"""
 def run_variant(label, threshold=THRESH, tpr=None, mu=None, sig=None, edges=None,

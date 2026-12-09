@@ -1,0 +1,56 @@
+observed crosscheck [(10.518044578939978, 39467.73975762248), (10.513666426191381, 39460.33810850231), (10.528949791752929, 39474.08265198963), (10.520736213454551, 39460.76368289682)]
+completed 100
+/mnt/data/dsc291_round6/replay/bayes_sensitivity.py:36: RuntimeWarning: invalid value encountered in matmul
+  zsample=center+(norm.ppf(u[:,:4])@chol.T)*np.sqrt(df/chi2.ppf(u[:,4],df))[:,None]
+completed 200
+completed 300
+completed 400
+completed 500
+{
+  "scope": "Bayesian expected UL for the existing profiled-likelihood approximate posterior.\nIndependent SciPy/Numba QMC importance integration; rounded calibration. Not full Bayesian marginalization, not original emcee. Same background-only toy seeds as coverage stress study. Two randomized Sobol estimates per toy, escalation rule fixed in advance.\n",
+  "n_toys": 500,
+  "quantile_levels": [
+    0.025,
+    0.16,
+    0.5,
+    0.84,
+    0.975
+  ],
+  "approx_bayes_ul_quantiles": [
+    2.592422009169807,
+    3.3605017377721067,
+    4.562902074211009,
+    6.601683825246444,
+    9.008139435878983
+  ],
+  "median_bootstrap95": [
+    4.412005663938899,
+    4.766297135520132
+  ],
+  "observed_replicates": [
+    [
+      10.518044578939978,
+      39467.73975762248
+    ],
+    [
+      10.513666426191381,
+      39460.33810850231
+    ],
+    [
+      10.528949791752929,
+      39474.08265198963
+    ],
+    [
+      10.520736213454551,
+      39460.76368289682
+    ]
+  ],
+  "median_abs_replica_difference": 0.01964768373974879,
+  "max_abs_replica_difference": 0.11226166319077713,
+  "q95_abs_replica_difference": 0.05741636485030586,
+  "min_ess": 1127.8454785481797,
+  "median_ess": 2344.155282596131,
+  "n_escalated": 1,
+  "n_diff_over_012": 0,
+  "n_ess_under300": 0
+}

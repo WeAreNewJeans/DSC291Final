@@ -1,0 +1,28 @@
+numpy 2.4.6
+scipy 1.16.3
+iminuit 2.33.0
+emcee 3.1.6
+matplotlib 3.10.0
+pandas 2.2.3
+input (2, 35000) float32 score range 0.001 0.99860144 index range 0 34999 selected,unique,unused 32026 32026 2974
+A counts all/pass/windowpass/windowfail; ROI pass/total; narrow pass/total; 1.8-2.7 MeV frac 12000 8003 7748 3718 138 209 3 9 0.08983333333333333
+B counts all/pass/windowpass/windowfail; ROI pass/total; narrow pass/total; 1.8-2.7 MeV frac 12000 1159 1120 10575 19 327 0 14 0.12891666666666668
+C counts all/pass/windowpass/windowfail; ROI pass/total; narrow pass/total; 1.8-2.7 MeV frac 5000 1261 1242 3695 170 581 8 26 0.7194
+Target counts all/pass/windowpass/windowfail; ROI pass/total; narrow pass/total; 1.8-2.7 MeV frac 3026 1199 1162 1767 60 179 7 14 0.28387309980171843
+scale [-0.0963042   0.99997067] [[ 7.64534291e-04 -1.08975554e-06]
+ [-1.08975554e-06  2.74772882e-09]] scale diff Q -0.15610725549299787
+Pb-212 238.6 valid True raw bias -0.10543614543999524
+Tl-208 583.2 valid True raw bias -0.13725754193183093
+Bi-212 727.3 valid True raw bias 0.045472553782929026
+Tl-208 860.6 valid True raw bias -0.007681544814545305
+Tl-208 DEP 1592.5 valid True raw bias -0.00013928923613093502
+Bi-212 1620.5 valid True raw bias 0.23461820685338353
+Tl-208 SEP 2103.5 valid True raw bias 0.04602524458550761
+Tl-208 2614.5 valid True raw bias -0.3008724711380637
+unsupported [(np.float64(2500.0), np.float64(2510.0), np.float64(1.0))]
+cov sum std 238.2238731440209 naive 280.29811314476217
+roi narrow A 0.7911347440144473 smooth-raw total -0.0030760059598833323
+roi narrow B 0.07064968409083391 smooth-raw total -0.0018956825085751916
+roi narrow C 1.846952300616481 smooth-raw total -0.00958291238248421
+SciPy fit True [1305.07620722  838.40949051  988.33982596    4.92265652] 399.81345748667906 q0 4.7206945781125 UL 9.562317986864029
+GOF observed 373.28930649150396 inf 219 finite+exceed 118 total exceed 337 fit valid 500 all-bin cumulative max and exceed 24.303058099319244 337

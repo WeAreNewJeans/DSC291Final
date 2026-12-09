@@ -1,0 +1,27 @@
+{
+  "n": 24,
+  "prespecified_inputs_match": true,
+  "valid_fits": 24,
+  "autocorr_length_checks": 24,
+  "mean_difference": -0.0010582652234065366,
+  "paired_t95": [
+    -0.03159032910455165,
+    0.029473798657738578
+  ],
+  "mae": 0.05706815614468804,
+  "rmse": 0.07079131790023338,
+  "max_abs_difference": 0.1475599804126837,
+  "median_qmc_subset": 4.200977740658902,
+  "median_emcee_subset": 4.270526964048369,
+  "acceptance_range": [
+    0.54908984375,
+    0.58894140625
+  ],
+  "minimum_chain_length_over_max_tau": 89.27334585122365,
+  "max_half_chain_ul_difference": 0.302170793447174,
+  "qmc_full_median": 4.562902074211009,
+  "qmc_full_band68": [
+    3.3605017377721067,
+    6.601683825246444
+  ]
+}

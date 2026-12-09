@@ -8,12 +8,13 @@ energies.
 
 | File | Purpose |
 |---|---|
-| `final_analysis.ipynb` | Executed analysis notebook: all eight required steps, plus validation and systematics |
+| `final_analysis.ipynb` | Analysis notebook: all eight required steps, plus validation and systematics; all 18 code cells executed in the Colab validation run |
 | `mjd_analysis.py` | Library: peak fits, energy calibration, template likelihood, limits, toy Monte Carlo |
 | `build_notebook.py` | Generates `final_analysis.ipynb` from source (keeps the notebook diff-friendly) |
 | `data/final_project_predictions.npy` | Graded midterm submission (Gradescope #444612926), shape `(2, 35000)`: row 0 is the score, row 1 is energy in keV |
 | `data/final_cohort_indices.npz` | Zero-based event indices of cohorts `A`, `B`, `C`, `Target` |
 | `midterm_model/` | The midterm classifier and energy regressor: feature code, saved models, and scripts to train them and to recompute both prediction rows from raw waveforms |
+| `supplementary/` | Independent validation scripts, reproduced run logs and provenance |
 | `figures/` | PDF figures and CSV result tables written by the notebook |
 
 ## Where the predictions come from
@@ -34,7 +35,7 @@ python build_notebook.py
 jupyter nbconvert --to notebook --execute --inplace final_analysis.ipynb
 ```
 
-The full notebook runs in about 5 minutes on a laptop CPU (about 18,000 pseudo-experiments in total).
+Runtime depends on the CPU and numerical-library versions. The recorded Colab environment and execution logs are in `supplementary/runtime_validation/`. Rebuilding and executing the notebook replaces its saved outputs; work in a copy to preserve the recorded run.
 
 ## Method in one paragraph
 
@@ -46,13 +47,41 @@ The full notebook runs in about 5 minutes on a laptop CPU (about 18,000 pseudo-e
    σ²(E) = c₀ + c₁E + c₂E² resolution fit to the ²²⁸Th calibration lines.
 4. The post-cut Target spectrum is fitted with a binned Poisson likelihood. The A, B and C components
    are post-cut templates from the reference cohorts. Inside 1950–2130 keV each template is replaced
-   by a smooth continuum-plus-SEP model; without this, the sparse templates bias the fit upward by
-   about 0.3–0.6 events. Elsewhere the finite template statistics are handled with Barlow–Beeston-lite.
+   by a smooth continuum-plus-SEP model; paired tests under a smooth generating model show a
+   positive raw-minus-smooth yield shift. Elsewhere the finite template statistics are handled with Barlow–Beeston-lite.
    The calibration estimates of θ_A and θ_B enter as Gaussian constraints.
 5. The fit parameters are the **pre-cut** contributions θ. Each component's cut efficiency is built
    into its template.
 6. The 90% upper limit is computed two ways: a one-sided profile likelihood with −2ΔlnL = 1.64
-   (frequentist) and an `emcee` posterior (Bayesian). Toys check the coverage of the frequentist limit.
-   For comparison, the limit is also given with the Δχ² = 2.71 threshold (a one-sided 95% limit).
+   (frequentist) and an approximate `emcee` posterior using the profiled likelihood (Bayesian). Toys check the coverage of the frequentist limit.
+   For comparison, the limit is also given with the Δχ² = 2.71 threshold (asymptotically a one-sided 95% limit).
 7. The sensitivity is the median 90% CL upper limit over 1000 background-only pseudo-experiments,
    also given for the Δχ² = 2.71 threshold.
+
+## Supplementary validation
+
+See `supplementary/README.md` for reproducible GOF, paired smoothing and fixed-multiplicity injection scripts and archived logs. The original masked deviance is replaced by an all-bin cumulative residual in the notebook; the main fit and frequentist limit are unchanged; the regenerated approximate Bayesian limit is 10.55. Analysis variants are reported separately, not combined into a Gaussian total systematic error.
+
+Round-5 independent coverage calibration, stress tests and approximate Bayesian sensitivity are in `supplementary/independent/`. See its README for a separate reproduction command and the exact scope of these pilot results. The core likelihood and nominal frequentist limit remain unchanged; the pilot cutoff is not adopted.
+
+## Executed validation (2026-12-09)
+
+The checked-in notebook and figures/CSV are from the actual Colab run (see `supplementary/runtime_validation/`). All 196,108 audited notebook fits were valid; the three supplementary experiments ran successfully. The Bayesian UL is 10.55 (seed 1), versus 10.68 in the baseline; eight independent seeds give mean 10.53 and SD 0.07. This is finite-chain variation consistent with independent integration, not a change of likelihood. The coverage pilot and approximate Bayesian sensitivity remain separately labeled independent numerical cross-checks.
+
+## Final reported results
+
+| Quantity (events unless specified) | Value |
+|---|---:|
+| Fitted pre-cut NLDBD yield | 4.92 (+3.50 / -2.70) |
+| Nominal one-sided 90% profile upper limit | 9.56 |
+| Approximate Bayesian 90% credible upper limit | 10.55 |
+| Nominal profile sensitivity | 2.65 |
+| Approximate Bayesian sensitivity, independent QMC | 4.56 |
+| Alternative profile cutoff 2.71: observed limit / sensitivity | 11.14 / 3.72 |
+
+The nominal profile procedure undercovers in some Poisson toy scenarios. The independently
+calibrated profile limit of 10.57 is a model-dependent diagnostic, not the primary result.
+The approximate Bayesian sensitivity is the median of 500 QMC toy limits, cross-checked on
+24 prespecified datasets with native Minuit/emcee. The additional coverage studies are
+exploratory and do not replace the main analysis. See `supplementary/extended_validation/`
+and `supplementary/exploratory_coverage/`.

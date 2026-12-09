@@ -1,0 +1,219 @@
+background [1301.7484088   833.79889298 1021.51966314    0.        ] grid [3, 5, 8, 10, 12, 20] M 500
+DONE 3 0
+DONE 5 0
+DONE 8 0
+DONE 10 0
+DONE 12 0
+DONE 20 0
+crit {3: 2.1508707316622235, 5: 2.0686861007648076, 8: 2.311476402967969, 10: 2.0475455691013167, 12: 2.149758873916653, 20: 1.917417000753403} common 2.311476402967969
+DONE 8 1
+DONE 10 1
+DONE 5 1
+DONE 3 1
+DONE 12 1
+DONE 20 1
+{
+  "scope": "Pilot conditional frequentist calibration, independent SciPy, rounded calibration.\nUses fixed plug-in background yields, Poisson reference and Gaussian auxiliary measurement fluctuations. Not a general nuisance-uniform Neyman construction.\n",
+  "grid": [
+    3,
+    5,
+    8,
+    10,
+    12,
+    20
+  ],
+  "n_per_point_per_phase": 500,
+  "nominal_critical": 1.642374415,
+  "common_critical": 2.311476402967969,
+  "observed_nominal_ul": 9.555178571404216,
+  "observed_candidate_common_ul": 10.574442185558073,
+  "background": [
+    1301.7484087961884,
+    833.7988929839295,
+    1021.519663141026,
+    0.0
+  ],
+  "results": {
+    "3": {
+      "pointwise_critical": 2.1508707316622235,
+      "nominal": {
+        "hits": 435,
+        "n": 500,
+        "coverage": 0.87,
+        "wilson95": [
+          0.8376786384230859,
+          0.8966793496353656
+        ]
+      },
+      "pointwise": {
+        "hits": 453,
+        "n": 500,
+        "coverage": 0.906,
+        "wilson95": [
+          0.8772354441374409,
+          0.9285735914077787
+        ]
+      },
+      "common": {
+        "hits": 458,
+        "n": 500,
+        "coverage": 0.916,
+        "wilson95": [
+          0.888400685539819,
+          0.9372558631961696
+        ]
+      }
+    },
+    "5": {
+      "pointwise_critical": 2.0686861007648076,
+      "nominal": {
+        "hits": 447,
+        "n": 500,
+        "coverage": 0.894,
+        "wilson95": [
+          0.8639490699892671,
+          0.9180429497270297
+        ]
+      },
+      "pointwise": {
+        "hits": 460,
+        "n": 500,
+        "coverage": 0.92,
+        "wilson95": [
+          0.8928936834221487,
+          0.9407018705901474
+        ]
+      },
+      "common": {
+        "hits": 466,
+        "n": 500,
+        "coverage": 0.932,
+        "wilson95": [
+          0.9064790772661258,
+          0.9509334925750932
+        ]
+      }
+    },
+    "8": {
+      "pointwise_critical": 2.311476402967969,
+      "nominal": {
+        "hits": 435,
+        "n": 500,
+        "coverage": 0.87,
+        "wilson95": [
+          0.8376786384230859,
+          0.8966793496353656
+        ]
+      },
+      "pointwise": {
+        "hits": 457,
+        "n": 500,
+        "coverage": 0.914,
+        "wilson95": [
+          0.8861601885014424,
+          0.9355268575963923
+        ]
+      },
+      "common": {
+        "hits": 457,
+        "n": 500,
+        "coverage": 0.914,
+        "wilson95": [
+          0.8861601885014424,
+          0.9355268575963923
+        ]
+      }
+    },
+    "10": {
+      "pointwise_critical": 2.0475455691013167,
+      "nominal": {
+        "hits": 444,
+        "n": 500,
+        "coverage": 0.888,
+        "wilson95": [
+          0.8573463119959377,
+          0.9127371998058977
+        ]
+      },
+      "pointwise": {
+        "hits": 456,
+        "n": 500,
+        "coverage": 0.912,
+        "wilson95": [
+          0.8839235279346098,
+          0.933794015525071
+        ]
+      },
+      "common": {
+        "hits": 459,
+        "n": 500,
+        "coverage": 0.918,
+        "wilson95": [
+          0.8906451408426113,
+          0.938980910531531
+        ]
+      }
+    },
+    "12": {
+      "pointwise_critical": 2.149758873916653,
+      "nominal": {
+        "hits": 441,
+        "n": 500,
+        "coverage": 0.882,
+        "wilson95": [
+          0.8507680121388805,
+          0.9074069917484935
+        ]
+      },
+      "pointwise": {
+        "hits": 462,
+        "n": 500,
+        "coverage": 0.924,
+        "wilson95": [
+          0.8974035863260315,
+          0.9441309729625722
+        ]
+      },
+      "common": {
+        "hits": 467,
+        "n": 500,
+        "coverage": 0.934,
+        "wilson95": [
+          0.9087605988391465,
+          0.9526214736402261
+        ]
+      }
+    },
+    "20": {
+      "pointwise_critical": 1.917417000753403,
+      "nominal": {
+        "hits": 456,
+        "n": 500,
+        "coverage": 0.912,
+        "wilson95": [
+          0.8839235279346098,
+          0.933794015525071
+        ]
+      },
+      "pointwise": {
+        "hits": 464,
+        "n": 500,
+        "coverage": 0.928,
+        "wilson95": [
+          0.9019315959830374,
+          0.9475419685818738
+        ]
+      },
+      "common": {
+        "hits": 472,
+        "n": 500,
+        "coverage": 0.944,
+        "wilson95": [
+          0.920255206353293,
+          0.9609743793168485
+        ]
+      }
+    }
+  },
+  "elapsed_s": 10.323173612000573
+}

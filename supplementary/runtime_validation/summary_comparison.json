@@ -1,0 +1,87 @@
+{
+  "90% CL upper limit (frequentist)": {
+    "baseline": "9.56",
+    "rerun": "9.56",
+    "exact_display_match": true
+  },
+  "90% credible upper limit (Bayesian)": {
+    "baseline": "10.68",
+    "rerun": "10.55",
+    "exact_display_match": false
+  },
+  "FPR (SEP 2103.5 keV, B)": {
+    "baseline": "0.006 ± 0.013",
+    "rerun": "0.006 ± 0.013",
+    "exact_display_match": true
+  },
+  "TPR (DEP 1592.5 keV, A)": {
+    "baseline": "0.898 ± 0.043",
+    "rerun": "0.898 ± 0.043",
+    "exact_display_match": true
+  },
+  "cross-check: joint pass+fail fit (theta_NLDBD / 90% UL)": {
+    "baseline": "5.61 ± 3.19 / 10.39",
+    "rerun": "5.61 ± 3.19 / 10.39",
+    "exact_display_match": true
+  },
+  "score threshold t*": {
+    "baseline": "0.78",
+    "rerun": "0.78",
+    "exact_display_match": true
+  },
+  "sensitivity (median 90% CL UL, background-only)": {
+    "baseline": "2.65 (68%: 1.32–5.32)",
+    "rerun": "2.65 (68%: 1.32–5.32)",
+    "exact_display_match": true
+  },
+  "sensitivity with Delta chi2 = 2.71": {
+    "baseline": "3.72",
+    "rerun": "3.72",
+    "exact_display_match": true
+  },
+  "signal mean at Q_bb [keV]": {
+    "baseline": "2038.90 ± 0.09",
+    "rerun": "2038.90 ± 0.09",
+    "exact_display_match": true
+  },
+  "signal sigma at Q_bb [keV]": {
+    "baseline": "2.29 ± 0.09",
+    "rerun": "2.29 ± 0.09",
+    "exact_display_match": true
+  },
+  "significance of excess over theta_NLDBD = 0 (toys)": {
+    "baseline": "p = 0.0150 (Z = 2.17; asymptotic 2.17)",
+    "rerun": "p = 0.0150 (Z = 2.17; asymptotic 2.17)",
+    "exact_display_match": true
+  },
+  "theta_A (pre-cut)": {
+    "baseline": "1305 ± 58",
+    "rerun": "1305 ± 58",
+    "exact_display_match": true
+  },
+  "theta_B (pre-cut)": {
+    "baseline": "839 ± 252",
+    "rerun": "839 ± 252",
+    "exact_display_match": true
+  },
+  "theta_C (pre-cut)": {
+    "baseline": "988 ± 108",
+    "rerun": "988 ± 108",
+    "exact_display_match": true
+  },
+  "theta_NLDBD (Bayesian posterior mode / median)": {
+    "baseline": "4.88 / 5.84",
+    "rerun": "5.38 / 5.72",
+    "exact_display_match": false
+  },
+  "theta_NLDBD (frequentist best fit)": {
+    "baseline": "4.92 (+3.50 / -2.70)",
+    "rerun": "4.92 (+3.50 / -2.70)",
+    "exact_display_match": true
+  },
+  "upper limit with Delta chi2 = 2.71": {
+    "baseline": "11.14",
+    "rerun": "11.14",
+    "exact_display_match": true
+  }
+}

@@ -1,0 +1,4 @@
+N,means [fixed yield,coverage,Poisson yield,coverage],SE,invalid fits 3 [3.09865361 0.965      3.18267261 0.8825    ] [0.09590593 0.0092005  0.11670956 0.01612092] 0
+N,means [fixed yield,coverage,Poisson yield,coverage],SE,invalid fits 5 [4.92763017 0.9825     4.85711679 0.88      ] [0.0902396  0.00656446 0.14375323 0.01626843] 0
+N,means [fixed yield,coverage,Poisson yield,coverage],SE,invalid fits 10 [ 9.95477204  0.975      10.39486052  0.92      ] [0.11340147 0.00781602 0.19087942 0.01358165] 0
+N,means [fixed yield,coverage,Poisson yield,coverage],SE,invalid fits 20 [19.87178016  0.9925     20.24296261  0.915     ] [0.12423421 0.00431926 0.25342479 0.01396155] 0

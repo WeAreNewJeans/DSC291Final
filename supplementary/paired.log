@@ -1,0 +1,5 @@
+0 mean smooth/raw [0.77174001 1.20600626] MCSE means [0.06964294 0.09305329] difference raw-smooth, paired MCSE 0.4342662441492253 0.06285096154969012 invalid pairs 0
+3 mean smooth/raw [2.9721715 3.4677074] MCSE means [0.14249967 0.1542598 ] difference raw-smooth, paired MCSE 0.4955359067887811 0.0739083308411721 invalid pairs 0
+5 mean smooth/raw [5.06465113 5.55623865] MCSE means [0.16712783 0.18487533] difference raw-smooth, paired MCSE 0.49158751619475993 0.07527671597105388 invalid pairs 0
+10 mean smooth/raw [ 9.80304802 10.06893836] MCSE means [0.24150331 0.24704854] difference raw-smooth, paired MCSE 0.26589034477614554 0.06832857496024039 invalid pairs 0
+20 mean smooth/raw [20.12190674 20.47035621] MCSE means [0.30116194 0.30804846] difference raw-smooth, paired MCSE 0.34844946706931507 0.07069704562269481 invalid pairs 0

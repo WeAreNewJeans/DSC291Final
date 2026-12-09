@@ -1,0 +1,39 @@
+{
+  "scope": "Replay all 500 background-only inputs, check original posterior against the independent integrand, and export 24 preselected toy inputs for native emcee validation.",
+  "n_toys": 500,
+  "n_source_comparisons": 8000,
+  "max_abs_error": 1.5347723092418164e-12,
+  "all_pass": true,
+  "qmc_median": 4.562902074211009,
+  "qmc_band68": [
+    3.3605017377721067,
+    6.601683825246444
+  ],
+  "subset_ids": [
+    7,
+    31,
+    39,
+    44,
+    60,
+    66,
+    76,
+    93,
+    115,
+    116,
+    152,
+    210,
+    217,
+    241,
+    289,
+    306,
+    354,
+    362,
+    366,
+    385,
+    411,
+    432,
+    456,
+    497
+  ],
+  "note": "Original posterior evaluated without unused Minuit import; no original emcee sampling was executed."
+}
