@@ -1,12 +1,13 @@
-# Additional validation, rounds 10–11
+# Native MCMC verification of approximate Bayesian sensitivity
 
-This directory records exploratory coverage and independent Bayesian-sensitivity validation. It does not replace the nominal fit, UL or sensitivity. Run in a fresh copy to preserve archived outputs. From the repository root with the requirements installed:
+The 500 independent QMC toy limits are stored once in `../independent/evidence/bayes_sensitivity_samples.npz`. The native Minuit/emcee check evaluates 24 prespecified inputs in `native_bayes_toys.npz`. The archived results are `native_bayes_results.json` and `native_results_audit.json`.
+
+From the repository root in an environment with the main requirements and the independent replay requirements installed:
 
 ```bash
 python supplementary/extended_validation/verify_native_results.py
 PYTHONPATH=. python supplementary/extended_validation/native_bayes_check.py
-OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python supplementary/extended_validation/envelope_coverage.py "$PWD"
 python supplementary/extended_validation/audit_bayes_toys.py "$PWD"
 ```
 
-The native check uses the original `mjd_analysis.py` in the repository root (verified identical to baseline 92b9093), and the 24 prespecified toy inputs in `native_bayes_toys.npz`. The uploaded actual Colab results and independently recalculated summary are saved in `native_bayes_results.json` and `native_results_audit.json`. QMC sensitivity 4.5629 is the median across 500 independent toys; the 24 native MCMC comparisons are a numerical cross-check, not a new 500-toy ensemble. The acceptance fraction and retained-chain-length diagnostics pass for all 24; the largest split-half UL difference is 0.3022 events, so no absolute convergence guarantee is claimed. The archived source audit confirms agreement on 8,000 posterior evaluations. The two-template coverage envelope remains exploratory; finite test scenarios do not demonstrate nuisance-uniform coverage and its sensitivity cost is considerable. See ROUND10_HANDOFF.md for the earlier methods and ROUND11_HANDOFF.md for the current status.
+Run the second and third commands in a copy because they regenerate archived results or inputs. The third command compares the native posterior objective with the independent integrand on 8,000 parameter evaluations and reconstructs the prespecified inputs. QMC sensitivity is 4.5629 events across all 500 toys; the native check is not a separate 500-toy ensemble. Across 24 comparisons the mean paired difference is −0.0011 events (RMSE 0.0708). Finite-chain diagnostics are recorded; they do not guarantee exact convergence.

@@ -5,7 +5,7 @@ from scipy.optimize import minimize, brentq
 from scipy.special import xlogy, ndtr
 from scipy.stats import binomtest
 import json,sys
-root=Path(sys.argv[1]) if len(sys.argv)>1 else Path('/mnt/data/dsc291_revision/DSC291Final-main')
+root=Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).resolve().parents[2]
 NTOY=300
 p=np.load(root/'data/final_project_predictions.npy').astype(float)
 idx=np.load(root/'data/final_cohort_indices.npz')

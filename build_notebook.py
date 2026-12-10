@@ -13,16 +13,14 @@ md(r"""
 
 Inputs (in `data/`):
 
-* `final_project_predictions.npy` — shape `(2, 35000)`, our group's graded midterm submission
-  (Gradescope submission #444612926, 2026-11-03), in the original waveform order. **Row 0** is the
-  classification score; **row 1** is the reconstructed energy in keV. The midterm instructions
-  required the same file for the classification and regression assignments, so both rows come from
-  that one submission.
-  * Row 0 (graded ROC AUC 0.971344): weighted-logit ensemble of five gradient-boosted tree models on
+* `final_project_predictions.npy` — shape `(2, 35000)`, our group's evaluated midterm submission
+  (2026-11-03), in the original waveform order. **Row 0** is the classification score; **row 1** is the
+  reconstructed energy in keV. Both rows come from the same evaluated submission.
+  * Row 0 (receiver operating characteristic area under the curve, ROC AUC 0.971344): weighted-logit ensemble of five gradient-boosted tree models on
     pulse-shape features. Code and saved models are in `midterm_model/`.
-  * Row 1 (graded RMSE 5.12987 keV): pole-zero-corrected charge times a gain predicted by gradient-boosted
+  * Row 1 (root mean squared error, RMSE 5.12987 keV): pole-zero-corrected charge times a gain predicted by gradient-boosted
     trees, with separate regressors for four gain groups. Code and saved models are also in `midterm_model/`.
-* `final_cohort_indices.npz` — zero-based event indices for cohorts `A`, `B`, `C`, `Target`.
+* `final_cohort_indices.npz` — zero-based event indices for disjoint cohorts `A`, `B`, `C`, `Target` (12,000, 12,000, 5,000, 3,026). The 2,974 other predictions are not assigned to these cohorts.
 
 Conventions: $\theta_X$ is the expected number of Target events from component $X$ **before** the
 score cut, over the full energy range. $\varepsilon_X$ is the fraction of component $X$ that passes
@@ -80,8 +78,8 @@ save("spectra_precut"); plt.show()
 md(r"""
 ## 2–3. Score threshold from the DEP (1592.5 keV, signal-like) and false-positive rate from the SEP (2103.5 keV, background-like)
 
-The DEP in A (pair production with both annihilation photons escaping) is dominated by single-site,
-NLDBD-like events; the SEP in B (one escaping photon) by multi-site events. For each threshold $t$ we
+The double-escape peak (DEP) in A (pair production with both annihilation photons escaping) is dominated by single-site,
+NLDBD-like events; the single-escape peak (SEP) in B (one escaping photon) by multi-site events. For each threshold $t$ we
 fit the pass and fail spectra **jointly** around the peak (shared Gaussian mean and width, separate
 peak yields, separate linear continua). This subtracts the Compton continuum under each peak, so
 $\mathrm{TPR}(t)=N^{\rm DEP}_{\rm pass}/(N^{\rm DEP}_{\rm pass}+N^{\rm DEP}_{\rm fail})$ and
@@ -89,7 +87,7 @@ $\mathrm{FPR}(t)$ for the SEP are net-peak quantities, not raw window counts.
 
 **Threshold rule:** choose the threshold whose DEP acceptance is closest to 90%, the standard working
 point for MJD-style pulse-shape cuts. The rule uses only cohort A; no Target event enters it. The
-analysis as a whole was not blind: we looked at Target spectra while developing it.
+analysis as a whole was not blind: we looked at Target spectra while developing it. The peak-fit errors are approximate standard errors, not bounded confidence intervals. Local non-monotonicity in the peak-based ROC can arise from separate fits to finite samples. DEP acceptance is a proxy for the NLDBD selection efficiency.
 """)
 code(r"""
 sA, eA = data["A"]; sB, eB = data["B"]
@@ -133,7 +131,7 @@ save("dep_sep_passfail"); plt.show()
 md(r"""
 ## 4. Signal PDF at 2039 keV from the energy calibration
 
-We fit each calibration line in the combined A+B spectrum with a Gaussian plus a linear background
+We fit each calibration line in the pre-cut combined A+B spectrum with a Gaussian plus a linear background
 (binned Poisson likelihood). Then:
 
 * **Energy scale:** $\mu_{\rm reco}=a+bE$, a weighted fit over all lines.
@@ -142,7 +140,7 @@ We fit each calibration line in the combined A+B spectrum with a Gaussian plus a
   1620.5 keV line is too weak (and sits on the DEP shoulder), so both are excluded from the width
   fit but kept for the scale.
 
-The NLDBD PDF is a Gaussian with $\mu(Q_{\beta\beta})$ and $\sigma(Q_{\beta\beta})$.
+The selected signal PDF is approximated by a Gaussian with $\mu(Q_{\beta\beta})$ and $\sigma(Q_{\beta\beta})$. In each weighted calibration fit, the coefficient covariance is scaled by $\chi^2/\mathrm{dof}$ when the ratio exceeds one and dof is positive.
 """)
 code(r"""
 emodel = M.energy_model(np.r_[eA, eB])
@@ -178,16 +176,7 @@ md(r"""
 Binning: 10 keV from 100 to 3000 keV, refined to 2 keV in 1950–2130 keV around $Q_{\beta\beta}$ so the
 narrow signal is resolved. The A/B/C PDFs are the post-cut reference-cohort histograms, with one change.
 
-**Smooth background model around $Q_{\beta\beta}$.** After the cut, each reference cohort has only 0–6
-events per 2 keV bin in this range. If those spiky histograms are used directly, the narrow signal
-Gaussian absorbs downward template fluctuations. Toy studies (Section 9 and the robustness table)
-show this biases $\theta_{\rm NLDBD}$ upward by about 0.3–0.6 events for injected yields of 3–20. We
-added the smoothing after a first fit to Target, and the robustness table gives the result without it.
-In 1950–2130 keV the physical
-background is a smooth Compton continuum plus the 2103.5 keV SEP. So inside that range we replace
-each post-cut template by a binned Poisson fit of a linear continuum plus the SEP Gaussian, with its
-position and width fixed from the calibration. Outside the range the histograms are kept, and their
-finite statistics are propagated with Barlow–Beeston-lite (Section 6).
+**Smooth background model around $Q_{\beta\beta}$.** Each selected reference cohort has 0–6 events per 2 keV bin. Downward template fluctuations near the signal can increase the fitted yield. In 1950–2130 keV we replace raw counts by a binned Poisson fit of a linear continuum plus the SEP Gaussian (position and width fixed from calibration). Smoothing was introduced after a first fit to Target. Paired tests under a common smooth generating model give positive raw-minus-smooth shifts; they do not show universal bias removal. Outside this region we retain raw counts with Barlow–Beeston-lite penalties. The smoothed shape is fixed for the observed profile interval; reference fluctuations are propagated through the specified toy experiments.
 """)
 code(r"""
 setup = M.build_setup(data, THRESH, emodel, TPR, categories=("pass",))
@@ -225,19 +214,15 @@ save("roi_templates"); plt.show()
 md(r"""
 ## 6. Fit of the Target histogram
 
-**Likelihood (frequentist).** For bin $i$,
-$$\nu_i=\sum_{X\in\{A,B,C\}}\theta_X\frac{t_{Xi}}{N_X}+\theta_{\rm S}\,\varepsilon_{\rm TPR}\,g_i(\mu_S,\sigma_S),$$
-where $t_{Xi}$ is the post-cut template count of cohort $X$ ($N_X$ events in total) and $g_i$ is the
-Gaussian bin probability. Because $t_{Xi}/N_X$ is the fraction of cohort $X$ that passes **and**
-lands in bin $i$, the fit parameters are directly the **pre-cut** contributions $\theta_X$. The cut
-efficiencies are built in.
+**Penalised likelihood (frequentist).** Let $t_{Xi}$ denote the raw selected count and $\widetilde t_{Xi}$ the template used in the fit (smoothed in the local region). For bin $i$,
+$$\nu_i=\sum_{X\in\{A,B,C\}}\theta_X\frac{\widetilde t_{Xi}}{N_X}+\theta_{\rm S}\,\mathrm{TPR}\,g_i(\mu_S,\sigma_S),$$
+where $N_X$ is the full reference cohort size and $g_i$ is the Gaussian bin probability. Raw cut-and-window efficiencies are $\sum_i t_{Xi}/N_X$; smoothing can change the template integral slightly, with no subsequent renormalisation. The parameters are pre-cut expected yields.
 
-$$-2\ln L=2\sum_i\Big[\nu_i\beta_i-n_i+n_i\ln\frac{n_i}{\nu_i\beta_i}\Big]+\sum_i\frac{(\beta_i-1)^2}{v_i}
-+\Big(\frac{\theta_A-1350}{100}\Big)^2+\Big(\frac{\theta_B-770}{270}\Big)^2,$$
-with Barlow–Beeston-lite bin nuisances $\beta_i$ (profiled analytically). Here $v_i$ is the relative
-template variance in bin $i$, taken from the raw template counts outside the smoothed region (inside
-it the template is a three-parameter fit, not a per-bin count). The calibration estimates of
-$\theta_A,\theta_B$ enter as Gaussian constraints, and $\theta_C,\theta_S\ge0$ float freely.
+Define $u_{Xi}=t_{Xi}$ outside the smoothed region and zero inside it, and $v_i=\sum_X(\theta_X/N_X)^2u_{Xi}/\nu_i^2$. The objective is
+$$-2\ln L=2\sum_i\Big[\nu_i\beta_i-n_i+n_i\ln\frac{n_i}{\nu_i\beta_i}\Big]+\sum_{i:v_i>0}\frac{(\beta_i-1)^2}{v_i}+\Big(\frac{\theta_A-1350}{100}\Big)^2+\Big(\frac{\theta_B-770}{270}\Big)^2.$$
+For $v_i>0$, the bin scale $\beta_i$ is profiled using the nonnegative root of $\beta_i^2+(\nu_i v_i-1)\beta_i-n_i v_i=0$; otherwise it is one. The implementation floors $\nu_i$ and $\beta_i$ at $10^{-12}$ and uses zero for the log term if $n_i=0$. The objective is not a fully normalised joint density with parameter-dependent variance. All four yields are nonnegative; A/B have Gaussian calibration constraints.
+
+The GOF statistic is the maximum absolute cumulative residual $\max_j|\sum_{i\le j}(n_i-\nu_i)|$, using unscaled predictions and the same definition on the observed data and each refitted toy. The plotted residuals are $(n_i-\nu_i)/\sqrt{\max(\nu_i,10^{-3})}$. Figure legends round fitted values; the precise result is reported in the numerical table.
 """)
 code(r"""
 best = M.fit(setup, minos=True)
@@ -301,8 +286,7 @@ stack_plot(setup, TH, "fit_roi", xlim=(1950, 2130), title="Post-cut fit, region 
 md(r"""
 ### Bayesian fit (MCMC with `emcee`)
 
-The approximate posterior uses the profiled likelihood (bin nuisances are not marginalized; the ROI shape is fixed), with Gaussian calibration priors on $\theta_A,\theta_B$
-(truncated at 0) and flat priors on $\theta_C\ge0$ and $\theta_S\ge0$.
+The approximate posterior uses the profiled penalised likelihood (bin nuisances are not marginalised; the ROI shape is fixed). The A/B Gaussian penalties supply the truncated calibration priors once; C and signal have flat nonnegative priors. The 192,000 retained MCMC samples are correlated. Printed posterior intervals are credible intervals, not frequentist confidence intervals.
 """)
 code(r"""
 t0 = time.time()
@@ -339,8 +323,9 @@ plt.tight_layout(); save("posterior_corner"); plt.show()
 md(r"""
 ## 7. 90% upper limit on $\theta_{\rm NLDBD}$
 
-* **Frequentist:** one-sided profile-likelihood interval, the largest $\theta_S$ with
-  $-2\Delta\ln L\le z_{0.90}^2=1.64$. The physical boundary $\theta_S\ge0$ is respected by profiling
+* **Frequentist:** nominal one-sided profile upper limit, above the best fit at
+  $-2\ln\lambda=z_{0.90}^2\simeq1.64$, with
+  $\lambda(\theta_S)=L(\theta_S,\hat{\hat{\boldsymbol\eta}}(\theta_S))/L(\hat\theta_S,\hat{\boldsymbol\eta})$. Double hats denote conditional optima; single hats global optima. The physical boundary $\theta_S\ge0$ is respected by profiling
   from the constrained best fit. The coverage of this construction is checked with toys below.
 * **For comparison, $\Delta\chi^2=2.71$:** the same profile with threshold
   $\chi^2_1(0.90)=z_{0.95}^2=2.71$. Asymptotically this is the upper edge of a central 90% interval, i.e. a one-sided
@@ -372,10 +357,7 @@ save("upper_limits"); plt.show()
 md(r"""
 ## 8. Experimental sensitivity
 
-The sensitivity is the **median 90% CL upper limit expected under the background-only hypothesis**.
-We generate pseudo-Target datasets from the best fit with $\theta_S=0$. Each toy is Poisson-fluctuated,
-the A/B/C templates are re-sampled (so template uncertainty is included), and the calibration
-central values are re-drawn. Then the full fit and limit procedure is applied to each toy.
+The sensitivity is the **median nominal 90% profile upper limit under the background-only hypothesis**. We generate 1,000 pseudo-Target datasets by Poisson-fluctuating the bin means at the background-only best fit, independently Poisson-resampling raw A/B/C bins and re-smoothing, and drawing Gaussian A/B calibration measurements around the generating yields. Each toy is refitted and its limit computed. The 68% and 95% bands are central percentiles of the toy-limit distribution, not confidence intervals for its median.
 """)
 code(r"""
 b0 = M.fit(setup, thetaS=0.0)
@@ -471,8 +453,7 @@ md(r"""
 
 The standalone `supplementary/paired.py` and `supplementary/integer.py` scripts compare paired
 raw/smooth fits with a common smooth generating model and fixed-multiplicity vs Poisson injections.
-See the archived logs and provenance in `supplementary/README.md`. These additional tests are
-separate from the main validation figure. The legacy masked deviance had 219 infinite values among
+See `supplementary/README.md` for the archived outputs. Fixed-multiplicity coverage uses the nominal one-sided profile test at fixed N and is not coverage for a Poisson mean. The raw-template comparison in the main validation figure uses its own generating model, whereas the paired tests use a common smooth truth. These additional tests are separate from the main validation figure. The legacy masked deviance had 219 infinite values among
 500 toys and omitted one real event; its diagnostic is archived in `supplementary/diagnose.log`.
 """)
 
@@ -483,9 +464,9 @@ md(r"""
 Each row changes one analysis choice and repeats the fit and the limit. The rows are: the score
 threshold (with the matching TPR), signal mean and width (±1σ from the calibration), TPR (±1σ),
 binning, fit window, the template treatment (raw histograms with no ROI smoothing, a narrower
-smoothing range, no Barlow–Beeston), the calibration priors, and a **joint pass+fail fit**. The joint fit also uses the events that fail the cut, so the pre-cut normalizations get
+smoothing range, no Barlow–Beeston), the calibration constraints, and a **joint pass+fail fit**. The joint fit also uses the events that fail the cut, so the pre-cut normalizations get
 information from every Target event in the fit window, not only from those that pass. These variations
-are not assumed to be independent Gaussian uncertainties and are not combined in quadrature.
+are not assumed to be independent Gaussian uncertainties and are not combined in quadrature. The observed shifts are smaller than statistical fit errors for the tested variants only. The threshold scan does not establish an optimum at 0.78.
 """)
 code(r"""
 def run_variant(label, threshold=THRESH, tpr=None, mu=None, sig=None, edges=None,
@@ -557,6 +538,10 @@ print(f"joint pass+fail: thetaS = {best_pf.values['thetaS']:.2f} ± {best_pf.err
 # ------------------------------------------------------------------------------------------ summary
 md(r"""
 ## 11. Summary
+
+The primary result is the continuous pre-cut signal yield 4.92, with nominal profile UL 9.56 and sensitivity 2.65. The approximate Bayesian observed credible UL is 10.55. An independent rounded-calibration simulation with 500 common background-only toys gives median nominal/calibrated profile and approximate Bayesian QMC limits of 2.82/3.52/4.56. The 24 prespecified Minuit/emcee comparisons have mean paired difference −0.001 events and RMSE 0.071 events. See `supplementary/independent/` and `supplementary/extended_validation/`. The nominal profile limit undercovers at some tested Poisson means; the calibrated observed limit 10.57 is a model-dependent diagnostic. The local 2.2σ excess is not a discovery.
+
+The code cells and outputs below and above retain the recorded numerical execution; explanatory Markdown has been revised without rerunning the simulations. Plot legends use rounded values.
 """)
 code(r"""
 me = best.merrors["thetaS"] if "thetaS" in best.merrors else None
